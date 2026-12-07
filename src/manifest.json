@@ -1,0 +1,70 @@
+{
+  "manifest_version": 3,
+  "name": "BlockSeen — Hide Seen for Messenger",
+  "version": "0.1.0",
+  "minimum_chrome_version": "119",
+  "description": "Suppresses outgoing read receipts for Messenger (including E2EE chats) while preserving messaging and encrypted history.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.messenger.com/*",
+    "https://www.facebook.com/*",
+    "https://web.facebook.com/*",
+    "https://www.fbsbx.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "BlockSeen — Hide Seen for Messenger",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.messenger.com/*",
+        "https://www.facebook.com/*",
+        "https://web.facebook.com/*",
+        "https://www.fbsbx.com/maw_proxy_page*"
+      ],
+      "js": [
+        "js/content-isolated.js"
+      ],
+      "run_at": "document_start",
+      "world": "ISOLATED",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    },
+    {
+      "matches": [
+        "https://*.messenger.com/*",
+        "https://www.facebook.com/*",
+        "https://web.facebook.com/*",
+        "https://www.fbsbx.com/maw_proxy_page*"
+      ],
+      "js": [
+        "js/page-agent.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self';"
+  }
+}

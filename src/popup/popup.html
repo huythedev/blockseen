@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BlockSeen</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <main class="popup">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-dot" id="statusDot" aria-hidden="true"></span>
+        <div>
+          <h1 class="brand-title">BlockSeen</h1>
+          <p class="brand-subtitle" id="versionLabel">v0.1.0</p>
+        </div>
+      </div>
+      <span class="status-pill" id="statusBadge">UNV</span>
+    </header>
+
+    <section class="status-card" id="statusCard" aria-live="polite">
+      <div class="status-title" id="statusTitle">Checking tab status…</div>
+      <p class="status-detail" id="statusDetail">Inspecting active tab hooks and configuration.</p>
+    </section>
+
+    <section class="controls" aria-label="Privacy Controls">
+      <label class="control-row primary-row" for="toggleHideSeen">
+        <div class="control-copy">
+          <span class="control-label">Hide Seen (Read Receipts)</span>
+          <span class="control-hint">Suppresses outgoing Messenger &amp; E2EE read receipts</span>
+        </div>
+        <input type="checkbox" id="toggleHideSeen" class="switch-input" checked />
+        <span class="switch-track" aria-hidden="true"></span>
+      </label>
+
+      <label class="control-row" for="toggleFocusGuard">
+        <div class="control-copy">
+          <span class="control-label">Window Focus Interception</span>
+          <span class="control-hint">Reports conversation unfocused while keeping media &amp; input active</span>
+        </div>
+        <input type="checkbox" id="toggleFocusGuard" class="switch-input" checked />
+        <span class="switch-track" aria-hidden="true"></span>
+      </label>
+
+      <label class="control-row" for="togglePreserveUnread">
+        <div class="control-copy">
+          <span class="control-label">Keep Local Unread Dot <span class="tag">Optional</span></span>
+          <span class="control-hint">UI-only; separate from sender-visible Seen suppression</span>
+        </div>
+        <input type="checkbox" id="togglePreserveUnread" class="switch-input" />
+        <span class="switch-track" aria-hidden="true"></span>
+      </label>
+    </section>
+
+    <section class="notice-box">
+      <p><strong>Notes:</strong> Reload Messenger tabs that were open before install. Leave or close an open unread chat before turning <em>Hide Seen</em> off, or Messenger may immediately mark that open chat Seen. Replying in a chat may still imply Seen.</p>
+    </section>
+
+    <details class="diagnostics" id="diagnosticsPanel">
+      <summary class="diagnostics-summary">
+        <span>Local Diagnostics (Redacted)</span>
+        <span class="diag-total" id="diagTotalBadge">0 suppressed</span>
+      </summary>
+      <div class="diagnostics-body">
+        <div class="diag-grid" id="hookHealthGrid"></div>
+        <div class="diag-counters" id="counterList"></div>
+        <div class="diag-modules">
+          <div class="diag-subtitle">Observed / Hooked Modules</div>
+          <code class="module-box" id="moduleList">None observed on this tab yet</code>
+        </div>
+        <div class="diag-actions">
+          <button type="button" class="btn-secondary" id="btnRefreshDiag">Refresh</button>
+          <button type="button" class="btn-secondary" id="btnResetCounters">Reset Counters</button>
+        </div>
+      </div>
+    </details>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
