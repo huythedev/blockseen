@@ -16,11 +16,11 @@ import {
 import { normalizeSettings } from "../shared/settings.js";
 
 const TONE_DOT_COLORS = {
-    verified: "#22c55e",
-    warning: "#f59e0b",
-    danger: "#ef4444",
-    neutral: "#64748b",
-    muted: "#64748b",
+    verified: "#4fd18b",
+    warning: "#e3ab3b",
+    danger: "#ff6a6a",
+    neutral: "#a9b8ae",
+    muted: "#a9b8ae",
 };
 
 const COUNTER_LABELS = [

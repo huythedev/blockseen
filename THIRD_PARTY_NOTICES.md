@@ -39,3 +39,7 @@ During protocol and compatibility research (`2026-12-01`), the following public 
 
 3. **Historical Gist (`beebeo/41a9224d7d2eb701bf424809c885d8e9`)** — Anti-Pattern Analysis Only
    - Consulted solely to document why rewriting `thread_id` to fake/own account IDs and applying regex to `String.fromCharCode` binary MQTT frames corrupts MQTT remaining-length varints, leaks mixed batches, and misses E2EE/MAW paths. Zero code was used.
+
+## Fonts (project website only)
+
+The product and privacy pages in `docs/` self-host **Archivo** (variable, Latin subset, from `@fontsource-variable/archivo`), licensed under the SIL Open Font License 1.1. Copyright 2020 The Archivo Project Authors (`https://github.com/Omnibus-Type/Archivo`). The licence text is at `docs/assets/fonts/Archivo-OFL.txt`. The font is not part of the extension package; the popup uses system fonts.
