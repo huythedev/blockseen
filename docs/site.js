@@ -1,0 +1,177 @@
+/* BlockSeen site: EN/VI language and light/dark theme. Choices are remembered per browser (localStorage, best effort). */
+(function () {
+  var root = document.documentElement;
+  var VI = {
+ "i0": "Tính năng",
+ "i1": "Cách hoạt động",
+ "i2": "Nền tảng hỗ trợ",
+ "i3": "Quyền riêng tư",
+ "i4": "Cài đặt",
+ "i5": "Đọc Messenger mà không gửi &ldquo;Đã xem.&rdquo;",
+ "i6": "BlockSeen chặn việc gửi xác nhận đã đọc (read receipt) ở cả hội thoại Messenger thường lẫn mã hóa đầu cuối (E2EE) trên <code>messenger.com</code> và <code>facebook.com</code> bản desktop, trong khi gửi tin nhắn, lịch sử mã hóa, trạng thái đang gõ và phát media vẫn hoạt động nguyên bản.",
+ "i7": "Cài BlockSeen",
+ "i8": "Xem trên GitHub",
+ "i9": "Bản trên Chrome Web Store đang chờ duyệt. Hiện bạn có thể tự build và nạp từ mã nguồn.",
+ "i10": "<strong>0</strong> máy chủ bên ngoài",
+ "i11": "<strong>0</strong> thư viện npm",
+ "i12": "Giấy phép <strong>MIT</strong>",
+ "i13": "Popup trên thanh công cụ",
+ "i14": "Làm đúng một việc: xác nhận đã đọc",
+ "i15": "Không có các tinh chỉnh mạng xã hội rườm rà, không can thiệp story hay trạng thái đang gõ làm hỏng chat mã hóa, và không theo dõi ngầm.",
+ "i16": "Hỗ trợ chat thường và E2EE (MAW)",
+ "i17": "Bao phủ cả chat Messenger thường (<code>/t/*</code>) lẫn chat mã hóa đầu cuối (<code>/e2ee/t/*</code>), kể cả iframe <code>maw_proxy_page</code> khác origin của Meta.",
+ "i18": "Chặn trước khi vào hàng đợi",
+ "i19": "Chặn <code>ThreadMarkRead</code> (Task <code>21</code>) <em>trước khi</em> nó vào hàng đợi IndexedDB của Meta, nên khi bạn tắt bảo vệ sau này cũng không có đống xác nhận đã xem cũ nào bị gửi ào ra.",
+ "i20": "Giữ nguyên nhắn tin và media",
+ "i21": "Gửi tin nhắn thông thường (<code>Sending &rarr; Sent</code>), reaction, xác nhận đã nhận, trạng thái đang gõ, cuộn, tải lịch sử và phát video đều hoạt động nguyên bản.",
+ "i22": "Chặn focus độc lập",
+ "i23": "Bật/tắt riêng với công tắc chính. Báo <code>document.hasFocus() === false</code> trên các chat đang mở, nhưng vẫn giữ <code>visibilityState === &quot;visible&quot;</code> và focus của ô soạn tin.",
+ "i24": "Chấm chưa đọc cục bộ (tùy chọn)",
+ "i25": "Chỉ báo chưa đọc trên máy bạn và xác nhận đã xem mà người gửi thấy là hai thứ độc lập. Chỉ bật <em>Keep Local Unread Dot</em> nếu bạn muốn giữ cả chấm xanh trên máy mình.",
+ "i26": "Không telemetry, mã đọc được",
+ "i27": "Build xác định, không cần gói npm, ra JavaScript dễ đọc, không nén. Không analytics, không cấu hình từ xa, không <code>eval()</code> và không đọc cookie.",
+ "i28": "Cách hoạt động: bốn lớp, hoàn toàn trên máy bạn",
+ "i29": "Các hook gắn đồng bộ tại <code>document_start</code> với danh sách module chính xác, không bao giờ dùng bộ khớp chuỗi con rộng.",
+ "i30": "Lớp chặn module trước hàng đợi (<code>window.__d</code>)",
+ "i31": "Bảo vệ đúng các module gửi xác nhận đã đọc và chặn <code>LSIssueNewTask</code> Task <code>[0, 21]</code> trong các hàm xử lý mark-read lạc quan, đồng thời resolve các promise giao dịch gốc để việc gửi tin không bị treo.",
+ "i32": "Cầu nối MAW cho <code>Worker</code> &amp; <code>MessagePort</code>",
+ "i33": "Lọc các lệnh đã-đọc E2EE đi qua ranh giới worker và port mà không chiếm quyền URL script của worker, giữ nguyên danh sách <code>Transferable</code>, xác nhận đã nhận và đồng bộ lịch sử mã hóa.",
+ "i34": "Bộ lọc gói hỗn hợp MQTT &amp; HTTP",
+ "i35": "Lớp dự phòng ở tầng truyền tải qua <code>WebSocket</code>, <code>fetch</code>, <code>XMLHttpRequest</code> và <code>sendBeacon</code>. Bỏ các lần ghi thuần xác nhận đã đọc và gỡ Task 21 khỏi gói hỗn hợp, đóng khung lại varint MQTT hợp lệ.",
+ "i36": "Chặn focus cửa sổ",
+ "i37": "Giả trạng thái không focus trên các route hội thoại, chỉ chặn sự kiện focus của window/document, để nguyên <code>focusin</code> ở cấp phần tử trên ô soạn tin cho việc gõ và IME mượt mà.",
+ "i38": "Nền tảng hỗ trợ",
+ "i39": "BlockSeen không xin quyền truy cập mọi website (<code>&lt;all_urls&gt;</code>) và báo rõ các tab không được hỗ trợ trong popup.",
+ "i40": "Nền tảng",
+ "i41": "Mức hỗ trợ",
+ "i42": "Ghi chú",
+ "i43": "Chính &middot; Đã xác minh",
+ "i44": "Bao phủ hội thoại web thường (<code>/t/*</code>) và E2EE (<code>/e2ee/t/*</code>) với cả bốn lớp hoạt động.",
+ "i45": "Khung con E2EE &middot; Đã xác minh",
+ "i46": "Chrome yêu cầu pattern rộng hơn <code>www.fbsbx.com/*</code> ở đây, nên content script thoát ngay và không cài hook nào ở mọi đường dẫn trừ <code>/maw_proxy_page</code>.",
+ "i47": "Phụ &middot; Đã xác minh",
+ "i48": "Bao phủ <code>/messages/*</code> và các mini-chat Messenger trên bảng tin. Các route không phải nhắn tin (vd. <code>/watch</code>) giữ focus nguyên bản.",
+ "i49": "Tin nhắn chờ (<code>/requests</code>)",
+ "i50": "Bỏ qua, để nguyên",
+ "i51": "Cố ý không can thiệp để tin nhắn chờ và tin bị lọc tải ổn định.",
+ "i52": "<code>m.facebook.com</code>, Instagram, WhatsApp Web, ứng dụng di động",
+ "i53": "Không hỗ trợ",
+ "i54": "Được ghi rõ là <em>Unsupported</em> trong popup trên thanh công cụ.",
+ "i55": "Tải lại một lần sau khi cài",
+ "i56": "Các tab mở trước khi bạn cài BlockSeen sẽ hiện <code>RLD</code> và cần làm mới một lần để hook <code>document_start</code> gắn vào trước khi app khởi động.",
+ "i57": "Đóng chat chưa đọc trước khi tắt",
+ "i58": "Các chat đã đóng vẫn giữ trạng thái chưa xem, nhưng một chat chưa đọc đang mở có thể bị đánh dấu Đã xem ngay nếu bạn tắt <em>Hide Seen</em> khi đang xem nó.",
+ "i59": "Trả lời có thể ngầm báo Đã xem",
+ "i60": "Gửi trả lời hoặc reaction trong một cuộc trò chuyện vẫn có thể khiến máy chủ Messenger hoặc ứng dụng của người nhận hiển thị các tin trước đó là Đã xem.",
+ "i61": "Quyền riêng tư ngay từ thiết kế",
+ "i62": "BlockSeen không thu thập dữ liệu người dùng và không gửi bất kỳ request mạng nào ra ngoài. Mọi cài đặt nằm trong bộ nhớ cục bộ của Chrome, còn dữ liệu chẩn đoán tùy chọn trong popup được ẩn thông tin nhạy cảm trong bộ nhớ và tự xóa khi bạn đóng trình duyệt.",
+ "i63": "Đọc chính sách quyền riêng tư",
+ "i64": "Cài đặt",
+ "i65": "Yêu cầu Google Chrome 119 trở lên.",
+ "i66": "Build và nạp bản unpacked <span class=\"badge chip--ok\">Có sẵn</span>",
+ "i67": "Cần Node.js <code>&gt;= 20</code> và <code>zip</code>. Không cần <code>npm install</code>.",
+ "i68": "Mở <code>chrome://extensions</code> và bật <strong>Developer mode</strong>.",
+ "i69": "Nhấn <strong>Load unpacked</strong> rồi chọn thư mục <code>dist/</code> vừa tạo.",
+ "i70": "Làm mới các tab Messenger đang mở một lần.",
+ "i71": "Chrome Web Store <span class=\"badge chip--warn\">Đang chờ duyệt</span>",
+ "i72": "Đã đóng gói theo Manifest V3 với tên <strong>BlockSeen &mdash; Hide Seen for Messenger</strong>. Liên kết cửa hàng sẽ được thêm vào đây khi bản đăng ký được duyệt.",
+ "i73": "Cài <strong>BlockSeen &mdash; Hide Seen for Messenger</strong>.",
+ "i74": "Tải lại một lần các tab <code>messenger.com</code> hoặc <code>facebook.com</code> đang mở.",
+ "i75": "Nhấn biểu tượng trên thanh công cụ để thấy trạng thái <code>ON</code> và bật/tắt các công tắc ngay, không cần tải lại.",
+ "i76": "Chính sách quyền riêng tư",
+ "i77": "Cài đặt",
+ "i78": "Giấy phép MIT",
+ "i79": "BlockSeen là tiện ích độc lập, không liên kết với, không được bảo trợ hay xác nhận bởi Meta Platforms, Inc. &ldquo;Messenger&rdquo; và &ldquo;Facebook&rdquo; là nhãn hiệu của Meta Platforms, Inc. Câu hỏi hỗ trợ có thể gửi qua trang hỗ trợ trên Chrome Web Store hoặc repository GitHub của dự án.",
+ "p0": "Trang sản phẩm",
+ "p1": "Quyền riêng tư",
+ "p2": "Cài đặt",
+ "p3": "Chính sách quyền riêng tư",
+ "p4": "<strong>Tiện ích:</strong> BlockSeen &mdash; Hide Seen for Messenger",
+ "p5": "<strong>Ngày hiệu lực:</strong> 2026-12-07",
+ "p6": "<strong>Lưu ý:</strong> BlockSeen là tiện ích độc lập, không liên kết với, không được bảo trợ hay xác nhận bởi Meta Platforms, Inc. &ldquo;Messenger&rdquo; và &ldquo;Facebook&rdquo; là nhãn hiệu của Meta Platforms, Inc.",
+ "p7": "Tóm tắt",
+ "p8": "BlockSeen <strong>không</strong> thu thập, lưu trữ từ xa, truyền đi, bán hay chia sẻ bất kỳ dữ liệu cá nhân, nội dung tin nhắn, danh bạ, định danh tài khoản hay cuộc trò chuyện, cookie hoặc lịch sử duyệt web nào. Mọi xử lý diễn ra hoàn toàn cục bộ trong trình duyệt của bạn.",
+ "p9": "1. Thu thập dữ liệu &amp; truyền ra ngoài",
+ "p10": "<strong>Không thu thập dữ liệu:</strong> BlockSeen không bao giờ thu thập hay xuất dữ liệu người dùng.",
+ "p11": "<strong>Không lưu lượng mạng ra ngoài:</strong> Tiện ích không gửi request tới máy chủ của nhà phát triển hay bên thứ ba.",
+ "p12": "<strong>Không analytics, telemetry hay mã từ xa:</strong> BlockSeen không chứa script theo dõi, SDK bên thứ ba, thư viện quảng cáo hay mã lưu trữ từ xa. Toàn bộ mã nằm trong gói cài đặt.",
+ "p13": "2. Chỉ xử lý cục bộ",
+ "p14": "BlockSeen hoạt động hoàn toàn trên thiết bị, trong các tab và khung nhắn tin được hỗ trợ:",
+ "p15": "<code>https://www.fbsbx.com/*</code> (chỉ hoạt động trên <code>/maw_proxy_page</code>)",
+ "p16": "Trong các trang này, BlockSeen kiểm tra tín hiệu xác nhận đã đọc gửi đi và sự kiện focus ngay trong bộ nhớ, chỉ nhằm chặn việc gửi xác nhận &ldquo;Đã xem&rdquo; theo cài đặt của bạn. Nội dung tin nhắn và định danh người nhận/cuộc trò chuyện không bao giờ bị ghi log, lưu trữ hay truyền ra khỏi thiết bị.",
+ "p17": "3. Lưu trữ cục bộ được dùng",
+ "p18": "BlockSeen dùng các API lưu trữ có sẵn của Chrome, hoàn toàn trên thiết bị của bạn:",
+ "p19": "<strong><code>chrome.storage.local</code>:</strong> Chỉ lưu ba tùy chọn kiểu boolean của người dùng: <code>hideSeen</code>, <code>focusGuard</code> và <code>preserveLocalUnread</code>.",
+ "p20": "<strong><code>chrome.storage.session</code>:</strong> Lưu tạm các bộ đếm chẩn đoán theo tab đã được ẩn thông tin (vd. số lần chặn xác nhận đã đọc) và tên trạng thái hook/module để hiển thị trong popup. Mọi chuỗi chứa mã số định danh (từ 6 chữ số) hoặc nội dung tin nhắn đều bị loại bỏ trước khi lưu, và dữ liệu phiên tự xóa khi đóng trình duyệt.",
+ "p21": "4. Lý do cần từng quyền",
+ "p22": "Quyền / phạm vi host",
+ "p23": "Vì sao cần",
+ "p24": "Lưu ba tùy chọn bật/tắt trong <code>chrome.storage.local</code> và giữ các bộ đếm chẩn đoán theo tab đã ẩn thông tin trong <code>chrome.storage.session</code>.",
+ "p25": "Nền tảng nhắn tin chính, nơi BlockSeen chặn xác nhận đã đọc gửi đi và hiển thị đúng trạng thái tab trên badge thanh công cụ và popup.",
+ "p26": "Các nền tảng nhắn tin desktop phụ, gồm <code>/messages/*</code> và mini-chat Messenger trên bảng tin (các route không nhắn tin giữ hành vi focus nguyên bản).",
+ "p27": "Chứa iframe proxy Messenger mã hóa (MAW) của Meta dùng cho chat mã hóa đầu cuối. Content script được chèn vào host này nhưng thoát ngay, không cài hook và không đọc gì, ở mọi đường dẫn trừ <code>/maw_proxy_page</code>.",
+ "p28": "5. Thay đổi &amp; liên hệ",
+ "p29": "Nếu chính sách này được cập nhật ở bản phát hành sau, phiên bản mới và ngày hiệu lực sẽ được đăng trong repository của dự án và liên kết từ trang Chrome Web Store. Nếu có câu hỏi hoặc cần hỗ trợ, hãy dùng liên kết hỗ trợ trên trang Chrome Web Store hoặc mở issue trong repository GitHub của dự án.",
+ "p30": "&larr; Quay lại trang sản phẩm BlockSeen",
+ "p31": "Chính sách quyền riêng tư",
+ "p32": "Cài đặt",
+ "p33": "Giấy phép MIT",
+ "p34": "BlockSeen là tiện ích độc lập, không liên kết với, không được bảo trợ hay xác nhận bởi Meta Platforms, Inc. &ldquo;Messenger&rdquo; và &ldquo;Facebook&rdquo; là nhãn hiệu của Meta Platforms, Inc. Câu hỏi hỗ trợ có thể gửi qua trang hỗ trợ trên Chrome Web Store hoặc repository GitHub của dự án."
+};
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function put(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  var els = Array.prototype.slice.call(document.querySelectorAll("[data-i]"));
+  els.forEach(function (el) { el._en = el.innerHTML; });
+  var titleEn = document.title, titleVi = root.getAttribute("data-title-vi");
+  var langBtn = document.getElementById("lang"), themeBtn = document.getElementById("theme");
+
+  function labelTables() {
+    Array.prototype.forEach.call(document.querySelectorAll("table"), function (t) {
+      var heads = Array.prototype.map.call(t.querySelectorAll("thead th"), function (th) { return th.textContent.trim(); });
+      Array.prototype.forEach.call(t.querySelectorAll("tbody tr"), function (tr) {
+        Array.prototype.forEach.call(tr.children, function (td, i) { if (heads[i]) td.setAttribute("data-label", heads[i]); });
+      });
+    });
+  }
+
+  var lang;
+  function setLang(l, save) {
+    lang = l;
+    els.forEach(function (el) { el.innerHTML = l === "vi" ? VI[el.getAttribute("data-i")] : el._en; });
+    root.lang = l;
+    document.title = l === "vi" && titleVi ? titleVi : titleEn;
+    labelTables();
+    if (langBtn) {
+      langBtn.textContent = l === "vi" ? "EN" : "VI";
+      langBtn.setAttribute("aria-label", l === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt");
+    }
+    refreshTheme();
+    if (save) put("bs-lang", l);
+  }
+
+  function effectiveTheme() {
+    return root.dataset.theme || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  }
+  function refreshTheme() {
+    if (!themeBtn) return;
+    var dark = effectiveTheme() === "dark";
+    themeBtn.textContent = lang === "vi" ? (dark ? "Sáng" : "Tối") : (dark ? "Light" : "Dark");
+    themeBtn.setAttribute("aria-label", lang === "vi" ? (dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối") : (dark ? "Switch to light theme" : "Switch to dark theme"));
+  }
+
+  if (langBtn) langBtn.addEventListener("click", function () { setLang(lang === "vi" ? "en" : "vi", true); });
+  if (themeBtn) themeBtn.addEventListener("click", function () {
+    var next = effectiveTheme() === "dark" ? "light" : "dark";
+    root.dataset.theme = next; put("bs-theme", next); refreshTheme();
+  });
+  if (window.matchMedia) {
+    var mq = matchMedia("(prefers-color-scheme: dark)");
+    var onChange = function () { if (!get("bs-theme")) refreshTheme(); };
+    if (mq.addEventListener) mq.addEventListener("change", onChange);
+  }
+
+  var saved = get("bs-lang");
+  var initial = saved || ((navigator.language || "").toLowerCase().indexOf("vi") === 0 ? "vi" : "en");
+  setLang(initial, false);
+})();

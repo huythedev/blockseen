@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-title-vi="Chính sách quyền riêng tư — BlockSeen — Hide Seen for Messenger">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Privacy Policy — BlockSeen — Hide Seen for Messenger</title>
   <meta name="description" content="Privacy Policy for BlockSeen — Hide Seen for Messenger Chrome extension. Zero data collection, zero external network requests, 100% on-device processing." />
+  <script>try{var t=localStorage.getItem("bs-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon32.png" />
   <link rel="preload" href="./assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./styles.css" />
@@ -18,10 +19,12 @@
         <small>v0.1.0</small>
       </a>
       <nav class="nav" aria-label="Primary">
-        <a class="nav-opt" href="./">Product page</a>
+        <a data-i="p0" class="nav-opt" href="./">Product page</a>
         <a class="nav-opt" href="https://github.com/huythedev/blockseen">GitHub</a>
-        <a href="./privacy.html" aria-current="page">Privacy</a>
-        <a class="btn btn--sm" href="./#install">Install</a>
+        <a data-i="p1" class="nav-opt" href="./privacy.html" aria-current="page">Privacy</a>
+        <button class="tool" id="lang" type="button" aria-label="Switch language">VI</button>
+        <button class="tool" id="theme" type="button" aria-label="Switch theme">Dark</button>
+        <a data-i="p2" class="btn btn--sm" href="./#install">Install</a>
       </nav>
     </div>
   </header>
@@ -29,73 +32,73 @@
   <main>
     <div class="doc-hero">
       <div class="container container--narrow">
-        <h1>Privacy Policy</h1>
+        <h1 data-i="p3">Privacy Policy</h1>
         <p class="doc-meta">
-          <span><strong>Extension:</strong> BlockSeen &mdash; Hide Seen for Messenger</span>
-          <span><strong>Effective date:</strong> 2026-12-07</span>
+          <span data-i="p4"><strong>Extension:</strong> BlockSeen &mdash; Hide Seen for Messenger</span>
+          <span data-i="p5"><strong>Effective date:</strong> 2026-12-07</span>
         </p>
-        <p class="disclaimer"><strong>Disclaimer:</strong> BlockSeen is an independent extension and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. &ldquo;Messenger&rdquo; and &ldquo;Facebook&rdquo; are trademarks of Meta Platforms, Inc.</p>
+        <p data-i="p6" class="disclaimer"><strong>Disclaimer:</strong> BlockSeen is an independent extension and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. &ldquo;Messenger&rdquo; and &ldquo;Facebook&rdquo; are trademarks of Meta Platforms, Inc.</p>
       </div>
     </div>
 
     <article class="doc-body">
       <div class="container container--narrow">
         <div class="summary">
-          <h2>Summary</h2>
-          <p>BlockSeen does <strong>not</strong> collect, store remotely, transmit, sell, or share any personal data, message contents, contacts, account or thread identifiers, cookies, or browsing history. All processing happens strictly locally inside your browser.</p>
+          <h2 data-i="p7">Summary</h2>
+          <p data-i="p8">BlockSeen does <strong>not</strong> collect, store remotely, transmit, sell, or share any personal data, message contents, contacts, account or thread identifiers, cookies, or browsing history. All processing happens strictly locally inside your browser.</p>
         </div>
 
         <section id="data-collection">
-          <h2>1. Data collection &amp; external transmission</h2>
+          <h2 data-i="p9">1. Data collection &amp; external transmission</h2>
           <ul>
-            <li><strong>Zero data collection:</strong> BlockSeen never collects or exports user data.</li>
-            <li><strong>Zero external network traffic:</strong> The extension makes no outbound requests to developer servers or third parties.</li>
-            <li><strong>No analytics, telemetry, or remote code:</strong> BlockSeen contains no tracking scripts, third-party SDKs, advertising libraries, or remotely hosted code. All extension code is bundled locally inside the package.</li>
+            <li data-i="p10"><strong>Zero data collection:</strong> BlockSeen never collects or exports user data.</li>
+            <li data-i="p11"><strong>Zero external network traffic:</strong> The extension makes no outbound requests to developer servers or third parties.</li>
+            <li data-i="p12"><strong>No analytics, telemetry, or remote code:</strong> BlockSeen contains no tracking scripts, third-party SDKs, advertising libraries, or remotely hosted code. All extension code is bundled locally inside the package.</li>
           </ul>
         </section>
 
         <section id="local-processing">
-          <h2>2. Local-only processing</h2>
-          <p>BlockSeen operates entirely on-device within supported messaging tabs and frames:</p>
+          <h2 data-i="p13">2. Local-only processing</h2>
+          <p data-i="p14">BlockSeen operates entirely on-device within supported messaging tabs and frames:</p>
           <ul>
             <li><code>https://*.messenger.com/*</code></li>
             <li><code>https://www.facebook.com/*</code></li>
             <li><code>https://web.facebook.com/*</code></li>
-            <li><code>https://www.fbsbx.com/*</code> (active only on <code>/maw_proxy_page</code>)</li>
+            <li data-i="p15"><code>https://www.fbsbx.com/*</code> (active only on <code>/maw_proxy_page</code>)</li>
           </ul>
-          <p>Within these pages, BlockSeen inspects outgoing read-receipt signals and focus events locally in memory solely to suppress outgoing &ldquo;Seen&rdquo; read receipts according to your toggle settings. Message contents and recipient/thread identifiers are never logged, persisted, or transmitted off-device.</p>
+          <p data-i="p16">Within these pages, BlockSeen inspects outgoing read-receipt signals and focus events locally in memory solely to suppress outgoing &ldquo;Seen&rdquo; read receipts according to your toggle settings. Message contents and recipient/thread identifiers are never logged, persisted, or transmitted off-device.</p>
         </section>
 
         <section id="local-storage">
-          <h2>3. Local storage used</h2>
-          <p>BlockSeen uses Chrome&rsquo;s built-in storage APIs strictly on your device:</p>
+          <h2 data-i="p17">3. Local storage used</h2>
+          <p data-i="p18">BlockSeen uses Chrome&rsquo;s built-in storage APIs strictly on your device:</p>
           <ul>
-            <li><strong><code>chrome.storage.local</code>:</strong> Stores only three boolean user preferences: <code>hideSeen</code>, <code>focusGuard</code>, and <code>preserveLocalUnread</code>.</li>
-            <li><strong><code>chrome.storage.session</code>:</strong> Stores ephemeral, redacted per-tab diagnostic counters (e.g., counts of suppressed read-receipt operations) and static hook/module status names for display in the popup. Any strings containing numeric identifiers (6+ digits) or message content are stripped before storage, and session data is automatically cleared when the browser closes.</li>
+            <li data-i="p19"><strong><code>chrome.storage.local</code>:</strong> Stores only three boolean user preferences: <code>hideSeen</code>, <code>focusGuard</code>, and <code>preserveLocalUnread</code>.</li>
+            <li data-i="p20"><strong><code>chrome.storage.session</code>:</strong> Stores ephemeral, redacted per-tab diagnostic counters (e.g., counts of suppressed read-receipt operations) and static hook/module status names for display in the popup. Any strings containing numeric identifiers (6+ digits) or message content are stripped before storage, and session data is automatically cleared when the browser closes.</li>
           </ul>
         </section>
 
         <section id="permissions">
-          <h2>4. Permissions justification</h2>
+          <h2 data-i="p21">4. Permissions justification</h2>
           <div class="table-wrap">
             <table>
-              <thead><tr><th scope="col">Permission / host scope</th><th scope="col">Why it is needed</th></tr></thead>
+              <thead><tr><th data-i="p22" scope="col">Permission / host scope</th><th data-i="p23" scope="col">Why it is needed</th></tr></thead>
               <tbody>
                 <tr>
                   <td data-label="Permission / host scope"><code>storage</code></td>
-                  <td data-label="Why it is needed">Saves your three local toggle preferences in <code>chrome.storage.local</code> and keeps ephemeral redacted per-tab diagnostic counters in <code>chrome.storage.session</code>.</td>
+                  <td data-i="p24" data-label="Why it is needed">Saves your three local toggle preferences in <code>chrome.storage.local</code> and keeps ephemeral redacted per-tab diagnostic counters in <code>chrome.storage.session</code>.</td>
                 </tr>
                 <tr>
                   <td data-label="Permission / host scope"><code>https://*.messenger.com/*</code></td>
-                  <td data-label="Why it is needed">Primary messaging surface where BlockSeen suppresses outgoing read receipts and displays accurate tab status in the toolbar badge and popup.</td>
+                  <td data-i="p25" data-label="Why it is needed">Primary messaging surface where BlockSeen suppresses outgoing read receipts and displays accurate tab status in the toolbar badge and popup.</td>
                 </tr>
                 <tr>
                   <td data-label="Permission / host scope"><code>https://www.facebook.com/*</code><br /><code>https://web.facebook.com/*</code></td>
-                  <td data-label="Why it is needed">Secondary desktop messaging surfaces covering <code>/messages/*</code> and feed Messenger mini-chats (non-messaging routes keep native focus behavior).</td>
+                  <td data-i="p26" data-label="Why it is needed">Secondary desktop messaging surfaces covering <code>/messages/*</code> and feed Messenger mini-chats (non-messaging routes keep native focus behavior).</td>
                 </tr>
                 <tr>
                   <td data-label="Permission / host scope"><code>https://www.fbsbx.com/*</code><br />(hooks active only on <code>/maw_proxy_page</code>)</td>
-                  <td data-label="Why it is needed">Hosts Meta&rsquo;s cross-origin encrypted Messenger (MAW) proxy iframe used for end-to-end encrypted chats. The content script is injected on this host but exits immediately, installing no hooks and reading nothing, on every path other than <code>/maw_proxy_page</code>.</td>
+                  <td data-i="p27" data-label="Why it is needed">Hosts Meta&rsquo;s cross-origin encrypted Messenger (MAW) proxy iframe used for end-to-end encrypted chats. The content script is injected on this host but exits immediately, installing no hooks and reading nothing, on every path other than <code>/maw_proxy_page</code>.</td>
                 </tr>
               </tbody>
             </table>
@@ -103,9 +106,9 @@
         </section>
 
         <section id="contact">
-          <h2>5. Changes &amp; contact</h2>
-          <p>If this privacy policy is updated in a future release, the revised version and effective date will be published in the project repository and linked from the Chrome Web Store listing. For questions or support, please use the support link on the Chrome Web Store listing or open an issue in the project&rsquo;s GitHub repository.</p>
-          <p><a href="./">&larr; Back to the BlockSeen product page</a></p>
+          <h2 data-i="p28">5. Changes &amp; contact</h2>
+          <p data-i="p29">If this privacy policy is updated in a future release, the revised version and effective date will be published in the project repository and linked from the Chrome Web Store listing. For questions or support, please use the support link on the Chrome Web Store listing or open an issue in the project&rsquo;s GitHub repository.</p>
+          <p><a data-i="p30" href="./">&larr; Back to the BlockSeen product page</a></p>
         </section>
       </div>
     </article>
@@ -119,18 +122,19 @@
           <span>BlockSeen &mdash; Hide Seen for Messenger</span>
         </a>
         <div class="footer-links">
-          <a href="./privacy.html">Privacy policy</a>
+          <a data-i="p31" href="./privacy.html">Privacy policy</a>
           <a href="https://github.com/huythedev/blockseen">GitHub</a>
-          <a href="./#install">Install</a>
-          <span>MIT License</span>
+          <a data-i="p32" href="./#install">Install</a>
+          <span data-i="p33">MIT License</span>
         </div>
       </div>
-      <p class="footer-disclaimer">
+      <p data-i="p34" class="footer-disclaimer">
         BlockSeen is an independent extension and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc.
         &ldquo;Messenger&rdquo; and &ldquo;Facebook&rdquo; are trademarks of Meta Platforms, Inc.
         Support questions can be submitted through the Chrome Web Store support page or the project&rsquo;s GitHub repository.
       </p>
     </div>
   </footer>
+  <script src="./site.js" defer></script>
 </body>
 </html>
