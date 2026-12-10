@@ -70,8 +70,8 @@ npm run package    # Builds, validates, and creates releases/blockseen-v0.1.0-ve
 - **Redacted Local Diagnostics:** Counters and static Meta module names stay in local memory / session storage and strip any strings containing account/thread IDs (`>= 6` digits) or message content.
 - **Privacy Policy:** See [PRIVACY.md](PRIVACY.md) for the full Chrome Web Store privacy policy.
 - **Website & Privacy Policy (GitHub Pages):** A zero-dependency static site lives in `docs/` (`docs/index.html` and `docs/privacy.html`). After pushing to GitHub, enable **Settings → Pages → Deploy from a branch → `main` → `/docs`** to publish:
-  - **Product / Homepage URL:** `https://<username>.github.io/<repo>/`
-  - **Privacy Policy URL (Chrome Web Store):** `https://<username>.github.io/<repo>/privacy.html`
+  - **Product / Homepage URL:** `https://huythedev.github.io/blockseen/`
+  - **Privacy Policy URL (Chrome Web Store):** `https://huythedev.github.io/blockseen/privacy.html`
 
 ---
 

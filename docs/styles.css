@@ -980,3 +980,16 @@ tr:last-child td {
     padding: 20px;
   }
 }
+
+/* Let grid cells shrink so wide <pre> blocks scroll inside their card instead of widening the page on mobile */
+.hero-grid > *,
+.card-grid > *,
+.layer-grid > *,
+.install-grid > *,
+.notes-list > * {
+  min-width: 0;
+}
+
+:not(pre) > code {
+  overflow-wrap: anywhere;
+}
