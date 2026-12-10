@@ -246,9 +246,9 @@
                 <td>Covers standard (<code>/t/*</code>) and E2EE (<code>/e2ee/t/*</code>) web conversations with all four layers active.</td>
               </tr>
               <tr>
-                <td><code>https://www.fbsbx.com/maw_proxy_page*</code></td>
+                <td><code>https://www.fbsbx.com/maw_proxy_page</code> (inside <code>https://www.fbsbx.com/*</code>)</td>
                 <td><span class="status-chip status-chip--verified">E2EE Subframe &bull; Verified</span></td>
-                <td>Content scripts are strictly scoped to <code>/maw_proxy_page*</code>. Non-MAW paths on <code>www.fbsbx.com</code> are never hooked.</td>
+                <td>Chrome requires the broader <code>www.fbsbx.com/*</code> match here, so the content script exits immediately and installs no hooks on every path except <code>/maw_proxy_page</code>.</td>
               </tr>
               <tr>
                 <td><code>https://www.facebook.com/*</code><br /><code>https://web.facebook.com/*</code></td>
@@ -300,7 +300,7 @@
               <code>*.messenger.com</code>
               <code>www.facebook.com</code>
               <code>web.facebook.com</code>
-              <code>www.fbsbx.com/maw_proxy_page*</code>
+              <code>www.fbsbx.com/*</code>
             </div>
           </div>
           <a class="btn btn-primary" href="./privacy.html">Read Full Privacy Policy</a>

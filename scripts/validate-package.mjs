@@ -24,7 +24,7 @@ const EXPECTED_CONTENT_MATCHES = [
     "https://*.messenger.com/*",
     "https://www.facebook.com/*",
     "https://web.facebook.com/*",
-    "https://www.fbsbx.com/maw_proxy_page*",
+    "https://www.fbsbx.com/*",
 ];
 
 function collectDistFiles(dir) {
@@ -70,6 +70,10 @@ export function validatePackage() {
         assert.equal(cs.run_at, "document_start", "content scripts must run at document_start");
         assert.equal(cs.all_frames, true, "content scripts must cover MAW proxy subframes");
         assert.equal(cs.match_origin_as_fallback, true);
+        // Chrome refuses to load the whole extension if a pattern has a path other than "/*" while match_origin_as_fallback is on.
+        for (const pattern of cs.matches) {
+            assert.ok(pattern.endsWith("/*"), `match_origin_as_fallback requires path "/*": ${pattern}`);
+        }
         assert.deepEqual(cs.matches, EXPECTED_CONTENT_MATCHES);
         for (const jsRel of cs.js) {
             assert.ok(

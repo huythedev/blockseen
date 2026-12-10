@@ -38,7 +38,7 @@
         "https://*.messenger.com/*",
         "https://www.facebook.com/*",
         "https://web.facebook.com/*",
-        "https://www.fbsbx.com/maw_proxy_page*"
+        "https://www.fbsbx.com/*"
       ],
       "js": [
         "js/content-isolated.js"
@@ -53,7 +53,7 @@
         "https://*.messenger.com/*",
         "https://www.facebook.com/*",
         "https://web.facebook.com/*",
-        "https://www.fbsbx.com/maw_proxy_page*"
+        "https://www.fbsbx.com/*"
       ],
       "js": [
         "js/page-agent.js"

@@ -38,7 +38,7 @@ npm run package    # Builds, validates, and creates releases/blockseen-v0.1.0-ve
 | Surface | Support Level | Notes |
 | --- | --- | --- |
 | `https://www.messenger.com/*` (`/t/*` and `/e2ee/t/*`) | **Primary Target (Verified `2026-12-02`)** | Full 4-layer interception: `window.__d` pre-enqueue + direct receipt modules, `Worker`/`MessagePort` MAW bridges, MQTT/HTTP transport sanitizer, and focus guard. |
-| `https://www.fbsbx.com/maw_proxy_page*` | **Supported Subframe (Verified `2026-12-02`)** | Covers Meta's cross-origin encrypted MAW proxy iframe (`all_frames: true`). Non-MAW paths on `www.fbsbx.com` exit immediately with zero hooks installed. |
+| `https://www.fbsbx.com/maw_proxy_page` (matched via `https://www.fbsbx.com/*`) | **Supported Subframe (Verified `2026-12-02`)** | Covers Meta's cross-origin encrypted MAW proxy iframe (`all_frames: true`). Non-MAW paths on `www.fbsbx.com` exit immediately with zero hooks installed. |
 | `https://www.facebook.com/*`, `https://web.facebook.com/*` | **Secondary Target (Verified `2026-12-02`)** | Covers `/messages/*` and feed Messenger mini-chats. Non-messaging routes (e.g. `/watch`) keep native focus so video players never stall. |
 | Message Requests (`/requests`, `folder=message_requests`) | **Native Bypass (Intentional)** | Keeps native focus and hydration untouched so pending/filtered message requests load reliably. |
 | `m.facebook.com`, `mbasic.facebook.com`, Instagram, WhatsApp Web, Native Apps | **Unsupported** | Explicitly labelled **Unsupported** in popup UI. |
@@ -65,7 +65,7 @@ npm run package    # Builds, validates, and creates releases/blockseen-v0.1.0-ve
 
 ## 4. Privacy & Permissions
 
-- **Permissions:** Only `"storage"`, plus narrow `"host_permissions"` for `https://*.messenger.com/*`, `https://www.facebook.com/*`, `https://web.facebook.com/*`, and `https://www.fbsbx.com/*`. Content script injection on `www.fbsbx.com` is further scoped to `https://www.fbsbx.com/maw_proxy_page*`.
+- **Permissions:** Only `"storage"`, plus narrow `"host_permissions"` for `https://*.messenger.com/*`, `https://www.facebook.com/*`, `https://web.facebook.com/*`, and `https://www.fbsbx.com/*`. The content script is injected on `www.fbsbx.com/*` (Chrome requires a `/*` path with `match_origin_as_fallback`) but exits immediately on every path except `/maw_proxy_page`.
 - **Zero External Traffic:** No analytics, telemetry, remote config, external status fetches, `eval`, or cookie access.
 - **Redacted Local Diagnostics:** Counters and static Meta module names stay in local memory / session storage and strip any strings containing account/thread IDs (`>= 6` digits) or message content.
 - **Privacy Policy:** See [PRIVACY.md](PRIVACY.md) for the full Chrome Web Store privacy policy.

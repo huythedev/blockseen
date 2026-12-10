@@ -21,7 +21,7 @@ BlockSeen operates entirely on-device within supported messaging tabs and frames
 - `https://*.messenger.com/*`
 - `https://www.facebook.com/*`
 - `https://web.facebook.com/*`
-- `https://www.fbsbx.com/maw_proxy_page*`
+- `https://www.fbsbx.com/*` (active only on `/maw_proxy_page`)
 
 Within these pages, BlockSeen inspects outgoing read-receipt signals and focus events locally in memory solely to suppress outgoing "Seen" read receipts according to your toggle settings. Message contents and recipient/thread identifiers are never logged, persisted, or transmitted off-device.
 
@@ -37,7 +37,7 @@ BlockSeen uses Chrome's built-in storage APIs strictly on your device:
 - **`storage`:** Saves your three local toggle preferences in `chrome.storage.local` and keeps ephemeral redacted per-tab diagnostic counters in `chrome.storage.session`.
 - **`https://*.messenger.com/*`:** Primary messaging surface where BlockSeen suppresses outgoing read receipts and displays accurate tab status in the toolbar badge and popup.
 - **`https://www.facebook.com/*` and `https://web.facebook.com/*`:** Secondary desktop messaging surfaces covering `/messages/*` and feed Messenger mini-chats (non-messaging routes keep native focus behavior).
-- **`https://www.fbsbx.com/*` (content scripts narrowed to `https://www.fbsbx.com/maw_proxy_page*`):** Hosts Meta's cross-origin encrypted Messenger (MAW) proxy iframe used for end-to-end encrypted chats. Content scripts are restricted to `/maw_proxy_page*` and non-MAW paths are never hooked.
+- **`https://www.fbsbx.com/*` (hooks active only on `/maw_proxy_page`):** Hosts Meta's cross-origin encrypted Messenger (MAW) proxy iframe used for end-to-end encrypted chats. The content script is injected on this host but exits immediately, installing no hooks and reading nothing, on every path other than `/maw_proxy_page`.
 
 ## Changes & Contact
 

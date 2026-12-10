@@ -73,7 +73,7 @@
             <li><code>https://*.messenger.com/*</code></li>
             <li><code>https://www.facebook.com/*</code></li>
             <li><code>https://web.facebook.com/*</code></li>
-            <li><code>https://www.fbsbx.com/maw_proxy_page*</code></li>
+            <li><code>https://www.fbsbx.com/*</code> (active only on <code>/maw_proxy_page</code>)</li>
           </ul>
           <p>
             Within these pages, BlockSeen inspects outgoing read-receipt signals and focus events locally in memory solely
@@ -139,11 +139,11 @@
                 <tr>
                   <td>
                     <code>https://www.fbsbx.com/*</code><br />
-                    <small>(content scripts narrowed to <code>/maw_proxy_page*</code>)</small>
+                    <small>(hooks active only on <code>/maw_proxy_page</code>)</small>
                   </td>
                   <td>
                     Hosts Meta&rsquo;s cross-origin encrypted Messenger (MAW) proxy iframe used for end-to-end encrypted chats.
-                    Content scripts are restricted to <code>https://www.fbsbx.com/maw_proxy_page*</code> and non-MAW paths are never hooked.
+                    The content script is injected on this host but exits immediately, installing no hooks and reading nothing, on every path other than <code>/maw_proxy_page</code>.
                   </td>
                 </tr>
               </tbody>
