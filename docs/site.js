@@ -15,7 +15,20 @@
  "i10": "<strong>0</strong> máy chủ bên ngoài",
  "i11": "<strong>0</strong> thư viện npm",
  "i12": "Giấy phép <strong>MIT</strong>",
- "i13": "Popup trên thanh công cụ",
+ "i13": "Popup trên thanh công cụ (hỗ trợ EN/VI &amp; Sáng/Tối)",
+ "d0": "Đang bảo vệ (đã xác minh)",
+ "d1": "Trạng thái Đã xem đang được chặn gửi đi trên Messenger.com (E2EE).",
+ "d2": "Ẩn trạng thái &ldquo;Đã xem&rdquo;",
+ "d3": "<strong class=\"h-on\">Đang bật:</strong> Người khác sẽ không biết bạn đã đọc tin nhắn (cả chat thường &amp; mã hóa).",
+ "d4": "Tùy chọn bổ sung",
+ "d5": "Ẩn trạng thái đang xem cửa sổ",
+ "d6": "Khuyên dùng",
+ "d7": "<strong class=\"h-on\">Đang bật:</strong> Ngăn Messenger biết bạn đang mở cửa sổ chat. Gõ tin và xem video vẫn bình thường.",
+ "d8": "Giữ chấm xanh chưa đọc",
+ "d9": "Tùy chọn",
+ "d10": "<strong class=\"h-off\">Đang tắt:</strong> Xóa chấm chưa đọc trên máy bạn như bình thường. Người gửi vẫn không thấy &ldquo;Đã xem&rdquo;.",
+ "d11": "Chẩn đoán cục bộ (đã ẩn danh)",
+ "d12": "Đã chặn 4 tín hiệu",
  "i14": "Làm đúng một việc: xác nhận đã đọc",
  "i15": "Không có các tinh chỉnh mạng xã hội rườm rà, không can thiệp story hay trạng thái đang gõ làm hỏng chat mã hóa, và không theo dõi ngầm.",
  "i16": "Hỗ trợ chat thường và E2EE (MAW)",
@@ -26,8 +39,8 @@
  "i21": "Gửi tin nhắn thông thường (<code>Sending &rarr; Sent</code>), reaction, xác nhận đã nhận, trạng thái đang gõ, cuộn, tải lịch sử và phát video đều hoạt động nguyên bản.",
  "i22": "Chặn focus độc lập",
  "i23": "Bật/tắt riêng với công tắc chính. Báo <code>document.hasFocus() === false</code> trên các chat đang mở, nhưng vẫn giữ <code>visibilityState === &quot;visible&quot;</code> và focus của ô soạn tin.",
- "i24": "Chấm chưa đọc cục bộ (tùy chọn)",
- "i25": "Chỉ báo chưa đọc trên máy bạn và xác nhận đã xem mà người gửi thấy là hai thứ độc lập. Chỉ bật <em>Keep Local Unread Dot</em> nếu bạn muốn giữ cả chấm xanh trên máy mình.",
+ "i24": "Giữ chấm xanh chưa đọc (tùy chọn)",
+ "i25": "Chỉ báo chưa đọc trên máy bạn và xác nhận đã xem mà người gửi thấy là hai thứ độc lập. Chỉ bật <em>Giữ chấm xanh chưa đọc</em> nếu bạn muốn giữ cả chấm xanh trên máy mình.",
  "i26": "Không telemetry, mã đọc được",
  "i27": "Build xác định, không cần gói npm, ra JavaScript dễ đọc, không nén. Không analytics, không cấu hình từ xa, không <code>eval()</code> và không đọc cookie.",
  "i28": "Cách hoạt động: bốn lớp, hoàn toàn trên máy bạn",
@@ -125,6 +138,7 @@
   els.forEach(function (el) { el._en = el.innerHTML; });
   var titleEn = document.title, titleVi = root.getAttribute("data-title-vi");
   var langBtn = document.getElementById("lang"), themeBtn = document.getElementById("theme");
+  var demoLangIcon = document.getElementById("demoLangIcon"), demoThemeIcon = document.getElementById("demoThemeIcon");
 
   function labelTables() {
     Array.prototype.forEach.call(document.querySelectorAll("table"), function (t) {
@@ -135,6 +149,11 @@
     });
   }
 
+  var SVG_FLAG_VN = '<svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="2" fill="#da251d"/><polygon points="12,3.4 13.18,7.02 17,7.02 13.91,9.26 15.09,12.88 12,10.64 8.91,12.88 10.09,9.26 7,7.02 10.82,7.02" fill="#ffcd00"/></svg>';
+  var SVG_FLAG_EN = '<svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><clipPath id="site-uk"><rect width="24" height="16" rx="2"/></clipPath><g clip-path="url(#site-uk)"><rect width="24" height="16" fill="#012169"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#ffffff" stroke-width="3.2"/><path d="M0,0 L24,16 M24,0 L0,16" stroke="#c8102e" stroke-width="1.6"/><path d="M12,0 V16 M0,8 H24" stroke="#ffffff" stroke-width="5.2"/><path d="M12,0 V16 M0,8 H24" stroke="#c8102e" stroke-width="3"/></g></svg>';
+  var SVG_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  var SVG_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
   var lang;
   function setLang(l, save) {
     lang = l;
@@ -143,8 +162,13 @@
     document.title = l === "vi" && titleVi ? titleVi : titleEn;
     labelTables();
     if (langBtn) {
-      langBtn.textContent = l === "vi" ? "EN" : "VI";
-      langBtn.setAttribute("aria-label", l === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt");
+      langBtn.innerHTML = l === "vi" ? SVG_FLAG_EN : SVG_FLAG_VN;
+      var langLabel = l === "vi" ? "Switch to English" : "Chuyển sang tiếng Việt";
+      langBtn.setAttribute("aria-label", langLabel);
+      langBtn.setAttribute("title", langLabel);
+    }
+    if (demoLangIcon) {
+      demoLangIcon.innerHTML = l === "vi" ? SVG_FLAG_EN.replace("site-uk", "demo-uk") : SVG_FLAG_VN;
     }
     refreshTheme();
     if (save) put("bs-lang", l);
@@ -154,10 +178,16 @@
     return root.dataset.theme || (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
   }
   function refreshTheme() {
-    if (!themeBtn) return;
     var dark = effectiveTheme() === "dark";
-    themeBtn.textContent = lang === "vi" ? (dark ? "Sáng" : "Tối") : (dark ? "Light" : "Dark");
-    themeBtn.setAttribute("aria-label", lang === "vi" ? (dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối") : (dark ? "Switch to light theme" : "Switch to dark theme"));
+    if (themeBtn) {
+      themeBtn.innerHTML = dark ? SVG_SUN : SVG_MOON;
+      var themeLabel = lang === "vi" ? (dark ? "Chuyển sang giao diện sáng" : "Chuyển sang giao diện tối") : (dark ? "Switch to light theme" : "Switch to dark theme");
+      themeBtn.setAttribute("aria-label", themeLabel);
+      themeBtn.setAttribute("title", themeLabel);
+    }
+    if (demoThemeIcon) {
+      demoThemeIcon.innerHTML = (dark ? SVG_SUN : SVG_MOON).replace(/width="16" height="16"/, 'width="13" height="13"');
+    }
   }
 
   if (langBtn) langBtn.addEventListener("click", function () { setLang(lang === "vi" ? "en" : "vi", true); });

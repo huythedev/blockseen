@@ -24,8 +24,12 @@
         <a data-i="i2" class="nav-opt" href="#surfaces">Surfaces</a>
         <a class="nav-opt" href="https://github.com/huythedev/blockseen">GitHub</a>
         <a data-i="i3" class="nav-opt" href="./privacy.html">Privacy</a>
-        <button class="tool" id="lang" type="button" aria-label="Switch language">VI</button>
-        <button class="tool" id="theme" type="button" aria-label="Switch theme">Dark</button>
+        <button class="tool tool--icon" id="lang" type="button" aria-label="Chuyển sang tiếng Việt" title="Chuyển sang tiếng Việt">
+          <svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="2" fill="#da251d"/><polygon points="12,3.4 13.18,7.02 17,7.02 13.91,9.26 15.09,12.88 12,10.64 8.91,12.88 10.09,9.26 7,7.02 10.82,7.02" fill="#ffcd00"/></svg>
+        </button>
+        <button class="tool tool--icon" id="theme" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
         <a data-i="i4" class="btn btn--sm" href="#install">Install</a>
       </nav>
     </div>
@@ -55,35 +59,55 @@
         </div>
 
         <div>
-          <div class="demo" role="img" aria-label="BlockSeen popup: Hide Seen on, Window Focus Interception on, Keep Local Unread Dot off">
+          <div class="demo" role="img" aria-label="BlockSeen popup preview">
             <div class="demo-bar">
               <div class="demo-brand">
                 <img src="./assets/icon128.png" alt="" width="24" height="24" />
                 <div><b>BlockSeen</b><span>v0.1.0</span></div>
               </div>
-              <span class="pill-on">ON</span>
+              <div class="demo-bar-right">
+                <span class="demo-mini-btn" id="demoLangIcon" aria-hidden="true">
+                  <svg class="flag-svg" viewBox="0 0 24 16"><rect width="24" height="16" rx="2" fill="#da251d"/><polygon points="12,3.4 13.18,7.02 17,7.02 13.91,9.26 15.09,12.88 12,10.64 8.91,12.88 10.09,9.26 7,7.02 10.82,7.02" fill="#ffcd00"/></svg>
+                </span>
+                <span class="demo-mini-btn" id="demoThemeIcon" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                </span>
+                <span class="pill-on"><span class="pill-dot"></span>ON</span>
+              </div>
             </div>
             <div class="demo-status">
-              <b>Verified for tested configuration</b>
-              <p>All interception hooks attached on Messenger.com (E2EE route).</p>
+              <b data-i="d0">Verified for tested configuration</b>
+              <p data-i="d1">Sender-side Seen suppression active on Messenger.com (E2EE route).</p>
             </div>
-            <div class="demo-rows">
-              <div class="demo-row">
-                <div><b>Hide Seen (Read Receipts)</b><span class="hint">Suppresses outgoing Messenger &amp; E2EE read receipts</span></div>
+            <div class="demo-body">
+              <div class="demo-primary">
+                <div>
+                  <b data-i="d2">Hide &ldquo;Seen&rdquo; status</b>
+                  <span class="hint" data-i="d3"><strong class="h-on">ON:</strong> Others won&rsquo;t see when you read their messages (regular &amp; encrypted chats).</span>
+                </div>
                 <span class="switch on"></span>
               </div>
-              <div class="demo-row">
-                <div><b>Window Focus Interception</b><span class="hint">Reports conversation unfocused while keeping media &amp; input active</span></div>
-                <span class="switch on"></span>
-              </div>
-              <div class="demo-row">
-                <div><b>Keep Local Unread Dot</b><span class="hint">UI-only; separate from sender-visible Seen suppression</span></div>
-                <span class="switch"></span>
+              <div class="demo-group">
+                <div class="demo-group-head" data-i="d4">Additional options</div>
+                <div class="demo-row">
+                  <div>
+                    <b class="demo-row-title"><span data-i="d5">Hide active window focus</span> <span class="demo-tag demo-tag--rec" data-i="d6">Recommended</span></b>
+                    <span class="hint" data-i="d7"><strong class="h-on">ON:</strong> Stops Messenger from detecting that you&rsquo;re viewing the chat window. Typing &amp; videos still work.</span>
+                  </div>
+                  <span class="switch on"></span>
+                </div>
+                <div class="demo-row">
+                  <div>
+                    <b class="demo-row-title"><span data-i="d8">Keep unread blue dot</span> <span class="demo-tag" data-i="d9">Optional</span></b>
+                    <span class="hint" data-i="d10"><strong class="h-off">OFF:</strong> Clears the unread dot on your screen as usual. Others still don&rsquo;t see &ldquo;Seen&rdquo;.</span>
+                  </div>
+                  <span class="switch"></span>
+                </div>
               </div>
             </div>
-            <div class="demo-diag"><span>Local diagnostics (redacted)</span><span>4 receipt ops suppressed</span></div>
+            <div class="demo-diag"><span data-i="d11">Local diagnostics (redacted)</span><span data-i="d12">4 receipt ops suppressed</span></div>
           </div>
-          <p data-i="i13" class="demo-caption">The toolbar popup</p>
+          <p data-i="i13" class="demo-caption">The toolbar popup (EN/VI &amp; Light/Dark)</p>
         </div>
       </div>
     </section>
@@ -112,8 +136,8 @@
             <p data-i="i23">Toggleable separately from the master switch. Reports <code>document.hasFocus() === false</code> on active chats while keeping <code>visibilityState === &quot;visible&quot;</code> and composer element focus intact.</p>
           </article>
           <article class="card">
-            <h3 data-i="i24">Optional local unread dot</h3>
-            <p data-i="i25">Local unread indicators and sender-visible Seen receipts are independent. Enable <em>Keep Local Unread Dot</em> only if you also want your own blue dot held locally.</p>
+            <h3 data-i="i24">Optional unread blue dot</h3>
+            <p data-i="i25">Local unread indicators and sender-visible Seen receipts are independent. Enable <em>Keep unread blue dot</em> only if you also want your own blue dot held locally.</p>
           </article>
           <article class="card">
             <h3 data-i="i26">Zero telemetry, auditable code</h3>

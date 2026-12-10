@@ -24,10 +24,13 @@ function createMiniPopupDom() {
             this.id = id;
             this.className = "";
             this.textContent = "";
+            this.innerHTML = "";
             this.checked = false;
             this.disabled = false;
+            this.hidden = false;
             this.dataset = {};
             this.style = {};
+            this.attributes = {};
             this.children = [];
             this.parentElement = null;
             this._classes = new Set();
@@ -40,8 +43,18 @@ function createMiniPopupDom() {
                 contains: (cls) => this._classes.has(cls),
             };
         }
+        setAttribute(name, value) {
+            this.attributes[name] = String(value);
+        }
         append(...nodes) {
-            for (const n of nodes) this.appendChild(n);
+            for (const n of nodes) {
+                if (typeof n === "string") {
+                    this.textContent += n;
+                } else {
+                    this.appendChild(n);
+                    this.textContent += n.textContent || "";
+                }
+            }
         }
         appendChild(node) {
             node.parentElement = this;
@@ -50,6 +63,7 @@ function createMiniPopupDom() {
         }
         replaceChildren() {
             this.children = [];
+            this.textContent = "";
         }
         closest(selector) {
             if (selector === ".control-row") return this.parentElement;
@@ -66,10 +80,19 @@ function createMiniPopupDom() {
 
     make("p", "versionLabel");
     make("span", "statusDot");
+    make("span", "statusPill");
     make("span", "statusBadge");
     make("section", "statusCard");
     make("div", "statusTitle");
     make("p", "statusDetail");
+    make("button", "btnLang");
+    make("button", "btnTheme");
+    make("div", "subControlsGroup");
+    make("span", "subControlsPaused");
+    make("span", "labelHideSeen");
+    make("span", "hintHideSeen");
+    make("span", "hintFocusGuard");
+    make("span", "hintPreserveUnread");
 
     for (const id of ["toggleHideSeen", "toggleFocusGuard", "togglePreserveUnread"]) {
         const row = make("label", "");
@@ -85,8 +108,11 @@ function createMiniPopupDom() {
     make("button", "btnRefreshDiag");
     make("button", "btnResetCounters");
 
+    const documentElement = new MiniElement("html");
+
     return {
         byId,
+        documentElement,
         getElementById(id) {
             return byId.get(id) || null;
         },
@@ -168,6 +194,25 @@ test("Popup HTML excludes Let-Seen-through / Typing / Story features and control
     assert.equal(chromeEnv.localStore[STORAGE_KEYS.SETTINGS].hideSeen, false);
     assert.equal(dom.byId.get("statusBadge").textContent, "OFF");
     assert.equal(dom.byId.get("statusTitle").textContent, "Disabled");
+    assert.equal(dom.byId.get("subControlsGroup").classList.contains("is-paused"), true);
+    assert.equal(dom.byId.get("subControlsPaused").hidden, false);
+    assert.match(dom.byId.get("hintHideSeen").textContent, /OFF:/);
+    assert.match(dom.byId.get("hintFocusGuard").textContent, /Paused/);
+
+    // Switch popup language to Vietnamese -> updates status, labels, hints, and flag icon
+    dom.byId.get("btnLang").dispatchEvent(new FakeEvent("click"));
+    assert.equal(dom.documentElement.lang, "vi");
+    assert.equal(dom.byId.get("statusTitle").textContent, "Đang tắt");
+    assert.match(dom.byId.get("labelHideSeen").textContent, /Đã xem/);
+    assert.match(dom.byId.get("hintHideSeen").textContent, /Đang tắt:/);
+    assert.match(dom.byId.get("btnLang").innerHTML, /<svg/);
+
+    // Switch popup theme -> toggles dark/light dataset and sun/moon icon
+    dom.byId.get("btnTheme").dispatchEvent(new FakeEvent("click"));
+    assert.equal(dom.documentElement.dataset.theme, "dark");
+    assert.match(dom.byId.get("btnTheme").innerHTML, /<circle/);
+    dom.byId.get("btnTheme").dispatchEvent(new FakeEvent("click"));
+    assert.equal(dom.documentElement.dataset.theme, "light");
 });
 
 test("Handles late window.__d assignment, SPA route transitions, WebSocket reconnects, and module re-definitions", async () => {
