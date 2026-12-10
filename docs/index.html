@@ -5,293 +5,280 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>BlockSeen — Hide Seen for Messenger (Chrome Extension)</title>
   <meta name="description" content="BlockSeen is a minimal, open-source Chrome Manifest V3 extension that suppresses outgoing Messenger read receipts (including E2EE chats) with zero external traffic." />
-  <meta name="theme-color" content="#176c46" />
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon32.png" />
   <link rel="preload" href="./assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n" />
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.6 1.5" result="holes" />
-      <feComposite in="SourceGraphic" in2="holes" operator="in" />
-    </filter>
-  </svg>
-
-  <header class="masthead">
-    <div class="wrap">
+  <header class="site-header">
+    <div class="container nav-bar">
       <a class="brand" href="./" aria-label="BlockSeen home">
-        <img src="./assets/icon128.png" alt="" width="34" height="34" />
+        <img src="./assets/icon128.png" alt="" width="30" height="30" />
         <span>BlockSeen</span>
         <small>v0.1.0</small>
       </a>
       <nav class="nav" aria-label="Primary">
         <a class="nav-opt" href="#features">Features</a>
-        <a class="nav-opt" href="#architecture">How it works</a>
+        <a class="nav-opt" href="#how-it-works">How it works</a>
         <a class="nav-opt" href="#surfaces">Surfaces</a>
-        <a href="#install">Install</a>
-        <a href="https://github.com/huythedev/blockseen">GitHub</a>
-        <a href="./privacy.html">Privacy policy</a>
+        <a class="nav-opt" href="https://github.com/huythedev/blockseen">GitHub</a>
+        <a href="./privacy.html">Privacy</a>
+        <a class="btn btn--sm" href="#install">Install</a>
       </nav>
     </div>
   </header>
 
   <main>
-    <div class="wrap">
-      <div class="sheet">
-        <div class="stub" aria-hidden="true"><span>Return receipt &middot; Messenger</span></div>
-        <div class="sheet-body">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Read Messenger without sending &ldquo;Seen.&rdquo;</h1>
+          <p class="lead">
+            BlockSeen suppresses outgoing read receipts across standard and end-to-end encrypted (E2EE)
+            Messenger conversations on <code>messenger.com</code> and desktop <code>facebook.com</code>,
+            while message sending, encrypted history, typing, and media playback stay completely native.
+          </p>
+          <div class="actions">
+            <a class="btn" href="#install">Install BlockSeen</a>
+            <a class="btn btn--ghost" href="https://github.com/huythedev/blockseen">View on GitHub</a>
+          </div>
+          <p class="hero-note">Chrome Web Store listing is in review. You can build and load it from source today.</p>
+          <ul class="hero-facts" aria-label="Key facts">
+            <li><strong>Chrome 119+</strong></li>
+            <li><strong>0</strong> external servers</li>
+            <li><strong>0</strong> npm dependencies</li>
+            <li><strong>MIT</strong> licensed</li>
+          </ul>
+        </div>
 
-          <section class="band" aria-labelledby="top">
-            <div class="hero">
-              <div class="hero-copy">
-                <h1 id="top">Read it without sending &ldquo;Seen.&rdquo;</h1>
-                <p class="lead">
-                  BlockSeen suppresses outgoing read receipts across standard and end-to-end encrypted (E2EE)
-                  Messenger conversations on <code>messenger.com</code> and desktop <code>facebook.com</code>,
-                  while message sending, encrypted history hydration, typing, and media playback stay completely native.
-                </p>
-                <div class="actions">
-                  <a class="btn" href="#install">Get BlockSeen</a>
-                  <a class="btn btn--ghost" href="./privacy.html">Read the privacy policy</a>
-                </div>
-                <p class="status-line">Chrome Web Store: in review. Build from source today.</p>
+        <div>
+          <div class="demo" role="img" aria-label="BlockSeen popup: Hide Seen on, Window Focus Interception on, Keep Local Unread Dot off">
+            <div class="demo-bar">
+              <div class="demo-brand">
+                <img src="./assets/icon128.png" alt="" width="24" height="24" />
+                <div><b>BlockSeen</b><span>v0.1.0</span></div>
               </div>
-
-              <div class="hero-form">
-                <svg class="postmark" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-                  <defs><path id="pm-arc" d="M60 60 m-44 0 a44 44 0 1 1 88 0 a44 44 0 1 1 -88 0" /></defs>
-                  <circle cx="60" cy="60" r="55" fill="none" stroke="currentColor" stroke-width="2.5" />
-                  <circle cx="60" cy="60" r="33" fill="none" stroke="currentColor" stroke-width="1.5" />
-                  <text font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="11.5" letter-spacing="2.6" fill="currentColor">
-                    <textPath href="#pm-arc" startOffset="0" textLength="268" lengthAdjust="spacing">BLOCKSEEN &#183; DELIVERED &#183; NO RECEIPT &#183;</textPath>
-                  </text>
-                  <text x="60" y="58" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="800" font-size="15" fill="currentColor">14:02</text>
-                  <text x="60" y="72" text-anchor="middle" font-family="Archivo, Arial, sans-serif" font-weight="700" font-size="7.5" letter-spacing="1" fill="currentColor">UNSIGNED</text>
-                </svg>
-                <div class="cell">
-                  <span class="cell-label">1. Sent</span>
-                  <span class="entry"><span class="tick" aria-hidden="true"></span>Message sent</span>
-                </div>
-                <div class="cell">
-                  <span class="cell-label">2. Delivered</span>
-                  <span class="entry"><span class="tick" aria-hidden="true"></span>14:02</span>
-                </div>
-                <div class="cell">
-                  <span class="cell-label">3. Signature of addressee (Seen)</span>
-                  <div class="sign-box" role="img" aria-label="The Seen signature box stays blank and is stamped NOT SIGNED">
-                    <span class="stamp">Not signed</span>
-                  </div>
-                </div>
-                <p class="illus">Illustration of what the sender sees when you read with BlockSeen on.</p>
+              <span class="pill-on">ON</span>
+            </div>
+            <div class="demo-status">
+              <b>Verified for tested configuration</b>
+              <p>All interception hooks attached on Messenger.com (E2EE route).</p>
+            </div>
+            <div class="demo-rows">
+              <div class="demo-row">
+                <div><b>Hide Seen (Read Receipts)</b><span class="hint">Suppresses outgoing Messenger &amp; E2EE read receipts</span></div>
+                <span class="switch on"></span>
               </div>
-            </div>
-
-            <dl class="facts">
-              <div><dt>Browser</dt><dd>Chrome 119+</dd></div>
-              <div><dt>External servers</dt><dd>0</dd></div>
-              <div><dt>npm dependencies</dt><dd>0</dd></div>
-              <div><dt>License</dt><dd>MIT</dd></div>
-            </dl>
-          </section>
-
-          <section class="band" id="features" aria-labelledby="h-features">
-            <h2 id="h-features">What it does</h2>
-            <div class="band-body">
-              <p class="lede">Built narrowly for read receipts. No bloated social tweaks, no story or typing hacks that break encrypted threads, and no hidden background tracking.</p>
-              <dl class="ruled">
-                <div>
-                  <dt>Standard &amp; E2EE (MAW) support</dt>
-                  <dd>Covers both classic Messenger threads (<code>/t/*</code>) and end-to-end encrypted chats (<code>/e2ee/t/*</code>), including Meta&rsquo;s cross-origin <code>maw_proxy_page</code> iframe.</dd>
-                </div>
-                <div>
-                  <dt>Pre-enqueue suppression</dt>
-                  <dd>Intercepts <code>ThreadMarkRead</code> (Task <code>21</code>) <em>before</em> it enters Meta&rsquo;s persistent IndexedDB queue, so turning protection off later never flushes a backlog of old Seen receipts.</dd>
-                </div>
-                <div>
-                  <dt>Messaging &amp; media preserved</dt>
-                  <dd>Ordinary message sending (<code>Sending &rarr; Sent</code>), reactions, delivery acknowledgements, typing indicators, scrolling, history pagination, and video playback remain completely native.</dd>
-                </div>
-                <div>
-                  <dt>Independent focus guard</dt>
-                  <dd>Toggleable separately from the master switch. Reports <code>document.hasFocus() === false</code> on active chats while keeping <code>visibilityState === &quot;visible&quot;</code> and composer element focus intact.</dd>
-                </div>
-                <div>
-                  <dt>Optional local unread dot</dt>
-                  <dd>Local unread indicators and sender-visible Seen receipts are independent. Enable <em>Keep Local Unread Dot</em> only if you also want your own blue dot held locally.</dd>
-                </div>
-                <div>
-                  <dt>Zero telemetry, auditable code</dt>
-                  <dd>Compiled deterministically with zero npm packages into readable, unminified JavaScript. No analytics, no remote config, no <code>eval()</code>, and no cookie access.</dd>
-                </div>
-              </dl>
-            </div>
-          </section>
-
-          <section class="band" id="architecture" aria-labelledby="h-arch">
-            <h2 id="h-arch">How it works: four layers, all on-device</h2>
-            <div class="band-body">
-              <p class="lede">Hooks attach synchronously at <code>document_start</code> with exact module allowlists, never broad substring matchers. A receipt has to get past every scan below, and none of them lets it through.</p>
-              <ol class="scans">
-                <li>
-                  <h3>Module pre-enqueue guard (<code>window.__d</code>)</h3>
-                  <p>Guards exact outgoing receipt modules and intercepts <code>LSIssueNewTask</code> Task <code>[0, 21]</code> inside optimistic mark-read consumers while resolving native transaction promises so outgoing sends never stall.</p>
-                </li>
-                <li>
-                  <h3><code>Worker</code> &amp; <code>MessagePort</code> MAW bridge</h3>
-                  <p>Sanitizes outgoing E2EE read commands crossing worker and port boundaries without hijacking worker script URLs, preserving <code>Transferable</code> lists, delivery acks, and encrypted history sync.</p>
-                </li>
-                <li>
-                  <h3>MQTT &amp; HTTP mixed-batch sanitizer</h3>
-                  <p>Fallback transport guard across <code>WebSocket</code>, <code>fetch</code>, <code>XMLHttpRequest</code>, and <code>sendBeacon</code>. Drops pure read-receipt writes and strips Task 21 out of mixed batches with valid MQTT varint re-framing.</p>
-                </li>
-                <li>
-                  <h3>Window focus guard</h3>
-                  <p>Spoofs unfocused state on conversation routes while suppressing only window/document focus events, leaving element-level <code>focusin</code> on the message composer untouched for smooth typing and IME input.</p>
-                </li>
-              </ol>
-            </div>
-          </section>
-
-          <section class="band" id="surfaces" aria-labelledby="h-surfaces">
-            <h2 id="h-surfaces">Supported surfaces</h2>
-            <div class="band-body">
-              <p class="lede">BlockSeen does not request access to all websites (<code>&lt;all_urls&gt;</code>) and clearly reports unsupported tabs in its popup.</p>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th scope="col">Surface</th><th scope="col">Support level</th><th scope="col">Notes</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td data-label="Surface"><code>https://*.messenger.com/*</code></td>
-                      <td data-label="Support level" class="mark"><span class="stamp stamp--sm stamp--ok">Verified</span> Primary</td>
-                      <td data-label="Notes">Covers standard (<code>/t/*</code>) and E2EE (<code>/e2ee/t/*</code>) web conversations with all four layers active.</td>
-                    </tr>
-                    <tr>
-                      <td data-label="Surface"><code>https://www.fbsbx.com/maw_proxy_page</code> (inside <code>https://www.fbsbx.com/*</code>)</td>
-                      <td data-label="Support level" class="mark"><span class="stamp stamp--sm stamp--ok">Verified</span> E2EE subframe</td>
-                      <td data-label="Notes">Chrome requires the broader <code>www.fbsbx.com/*</code> match here, so the content script exits immediately and installs no hooks on every path except <code>/maw_proxy_page</code>.</td>
-                    </tr>
-                    <tr>
-                      <td data-label="Surface"><code>https://www.facebook.com/*</code><br /><code>https://web.facebook.com/*</code></td>
-                      <td data-label="Support level" class="mark"><span class="stamp stamp--sm stamp--ok">Verified</span> Secondary</td>
-                      <td data-label="Notes">Covers <code>/messages/*</code> and feed Messenger mini-chats. Non-messaging routes (e.g., <code>/watch</code>) retain native focus.</td>
-                    </tr>
-                    <tr>
-                      <td data-label="Surface">Message Requests (<code>/requests</code>)</td>
-                      <td data-label="Support level" class="mark"><span class="stamp stamp--sm stamp--pen">Native bypass</span></td>
-                      <td data-label="Notes">Intentionally left untouched so pending and filtered message requests load reliably.</td>
-                    </tr>
-                    <tr>
-                      <td data-label="Surface"><code>m.facebook.com</code>, Instagram, WhatsApp Web, mobile apps</td>
-                      <td data-label="Support level" class="mark"><span class="stamp stamp--sm">Unsupported</span></td>
-                      <td data-label="Notes">Explicitly labeled <em>Unsupported</em> in the toolbar popup.</td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div class="demo-row">
+                <div><b>Window Focus Interception</b><span class="hint">Reports conversation unfocused while keeping media &amp; input active</span></div>
+                <span class="switch on"></span>
+              </div>
+              <div class="demo-row">
+                <div><b>Keep Local Unread Dot</b><span class="hint">UI-only; separate from sender-visible Seen suppression</span></div>
+                <span class="switch"></span>
               </div>
             </div>
+            <div class="demo-diag"><span>Local diagnostics (redacted)</span><span>4 receipt ops suppressed</span></div>
+          </div>
+          <p class="demo-caption">The toolbar popup</p>
+        </div>
+      </div>
+    </section>
 
-            <h2 id="h-handling" style="border-top: 2px solid var(--ink)">Handling instructions</h2>
-            <div class="band-body">
-              <div class="handling">
-                <div>
-                  <h3>Reload once after install</h3>
-                  <p>Tabs opened before you installed BlockSeen display <code>RLD</code> and need one refresh so the <code>document_start</code> hooks attach before the app boots.</p>
-                </div>
-                <div>
-                  <h3>Close unread chats before turning off</h3>
-                  <p>Chats you closed stay unseen, but an unread chat that is open right now can be marked Seen immediately if you switch <em>Hide Seen</em> off while viewing it.</p>
-                </div>
-                <div>
-                  <h3>Replying may imply Seen</h3>
-                  <p>Sending a reply or reaction inside a thread may still cause Messenger&rsquo;s servers or the recipient&rsquo;s client to show prior messages as Seen.</p>
-                </div>
-              </div>
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built narrowly for read receipts</h2>
+          <p>No bloated social tweaks, no story or typing hacks that break encrypted threads, and no hidden background tracking.</p>
+        </div>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Standard &amp; E2EE (MAW) support</h3>
+            <p>Covers both classic Messenger threads (<code>/t/*</code>) and end-to-end encrypted chats (<code>/e2ee/t/*</code>), including Meta&rsquo;s cross-origin <code>maw_proxy_page</code> iframe.</p>
+          </article>
+          <article class="card">
+            <h3>Pre-enqueue suppression</h3>
+            <p>Intercepts <code>ThreadMarkRead</code> (Task <code>21</code>) <em>before</em> it enters Meta&rsquo;s persistent IndexedDB queue, so turning protection off later never flushes a backlog of old Seen receipts.</p>
+          </article>
+          <article class="card">
+            <h3>Messaging &amp; media preserved</h3>
+            <p>Ordinary message sending (<code>Sending &rarr; Sent</code>), reactions, delivery acknowledgements, typing indicators, scrolling, history pagination, and video playback remain completely native.</p>
+          </article>
+          <article class="card">
+            <h3>Independent focus guard</h3>
+            <p>Toggleable separately from the master switch. Reports <code>document.hasFocus() === false</code> on active chats while keeping <code>visibilityState === &quot;visible&quot;</code> and composer element focus intact.</p>
+          </article>
+          <article class="card">
+            <h3>Optional local unread dot</h3>
+            <p>Local unread indicators and sender-visible Seen receipts are independent. Enable <em>Keep Local Unread Dot</em> only if you also want your own blue dot held locally.</p>
+          </article>
+          <article class="card">
+            <h3>Zero telemetry, auditable code</h3>
+            <p>Compiled deterministically with zero npm packages into readable, unminified JavaScript. No analytics, no remote config, no <code>eval()</code>, and no cookie access.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <h2>How it works: four layers, all on-device</h2>
+          <p>Hooks attach synchronously at <code>document_start</code> with exact module allowlists, never broad substring matchers.</p>
+        </div>
+        <ol class="steps">
+          <li>
+            <h3>Module pre-enqueue guard (<code>window.__d</code>)</h3>
+            <p>Guards exact outgoing receipt modules and intercepts <code>LSIssueNewTask</code> Task <code>[0, 21]</code> inside optimistic mark-read consumers while resolving native transaction promises so outgoing sends never stall.</p>
+          </li>
+          <li>
+            <h3><code>Worker</code> &amp; <code>MessagePort</code> MAW bridge</h3>
+            <p>Sanitizes outgoing E2EE read commands crossing worker and port boundaries without hijacking worker script URLs, preserving <code>Transferable</code> lists, delivery acks, and encrypted history sync.</p>
+          </li>
+          <li>
+            <h3>MQTT &amp; HTTP mixed-batch sanitizer</h3>
+            <p>Fallback transport guard across <code>WebSocket</code>, <code>fetch</code>, <code>XMLHttpRequest</code>, and <code>sendBeacon</code>. Drops pure read-receipt writes and strips Task 21 out of mixed batches with valid MQTT varint re-framing.</p>
+          </li>
+          <li>
+            <h3>Window focus guard</h3>
+            <p>Spoofs unfocused state on conversation routes while suppressing only window/document focus events, leaving element-level <code>focusin</code> on the message composer untouched for smooth typing and IME input.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="surfaces">
+      <div class="container">
+        <div class="section-head">
+          <h2>Supported surfaces</h2>
+          <p>BlockSeen does not request access to all websites (<code>&lt;all_urls&gt;</code>) and clearly reports unsupported tabs in its popup.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Surface</th><th scope="col">Support level</th><th scope="col">Notes</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Surface"><code>https://*.messenger.com/*</code></td>
+                <td data-label="Support level"><span class="chip chip--ok">Primary &middot; Verified</span></td>
+                <td data-label="Notes">Covers standard (<code>/t/*</code>) and E2EE (<code>/e2ee/t/*</code>) web conversations with all four layers active.</td>
+              </tr>
+              <tr>
+                <td data-label="Surface"><code>https://www.fbsbx.com/maw_proxy_page</code> (inside <code>https://www.fbsbx.com/*</code>)</td>
+                <td data-label="Support level"><span class="chip chip--ok">E2EE subframe &middot; Verified</span></td>
+                <td data-label="Notes">Chrome requires the broader <code>www.fbsbx.com/*</code> match here, so the content script exits immediately and installs no hooks on every path except <code>/maw_proxy_page</code>.</td>
+              </tr>
+              <tr>
+                <td data-label="Surface"><code>https://www.facebook.com/*</code><br /><code>https://web.facebook.com/*</code></td>
+                <td data-label="Support level"><span class="chip chip--ok">Secondary &middot; Verified</span></td>
+                <td data-label="Notes">Covers <code>/messages/*</code> and feed Messenger mini-chats. Non-messaging routes (e.g., <code>/watch</code>) retain native focus.</td>
+              </tr>
+              <tr>
+                <td data-label="Surface">Message Requests (<code>/requests</code>)</td>
+                <td data-label="Support level"><span class="chip chip--info">Native bypass</span></td>
+                <td data-label="Notes">Intentionally left untouched so pending and filtered message requests load reliably.</td>
+              </tr>
+              <tr>
+                <td data-label="Surface"><code>m.facebook.com</code>, Instagram, WhatsApp Web, mobile apps</td>
+                <td data-label="Support level"><span class="chip chip--muted">Unsupported</span></td>
+                <td data-label="Notes">Explicitly labeled <em>Unsupported</em> in the toolbar popup.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="notes">
+          <div class="note">
+            <h3>Reload once after install</h3>
+            <p>Tabs opened before you installed BlockSeen display <code>RLD</code> and need one refresh so the <code>document_start</code> hooks attach before the app boots.</p>
+          </div>
+          <div class="note">
+            <h3>Close unread chats before turning off</h3>
+            <p>Chats you closed stay unseen, but an unread chat that is open right now can be marked Seen immediately if you switch <em>Hide Seen</em> off while viewing it.</p>
+          </div>
+          <div class="note">
+            <h3>Replying may imply Seen</h3>
+            <p>Sending a reply or reaction inside a thread may still cause Messenger&rsquo;s servers or the recipient&rsquo;s client to show prior messages as Seen.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--alt" id="privacy">
+      <div class="container">
+        <div class="privacy-box">
+          <div>
+            <h2>Privacy-first by construction</h2>
+            <p>BlockSeen collects zero user data and makes zero outbound network requests. All settings stay in local Chrome storage, and optional popup diagnostics are redacted in memory and automatically cleared when you close your browser.</p>
+            <div class="perms" aria-label="Extension permissions">
+              <code>storage</code>
+              <code>*.messenger.com</code>
+              <code>www.facebook.com</code>
+              <code>web.facebook.com</code>
+              <code>www.fbsbx.com/*</code>
             </div>
-          </section>
+          </div>
+          <a class="btn btn--ghost" href="./privacy.html">Read the privacy policy</a>
+        </div>
+      </div>
+    </section>
 
-          <section class="band" id="privacy" aria-labelledby="h-decl">
-            <h2 id="h-decl">Declaration of contents</h2>
-            <div class="band-body">
-              <div class="declare">
-                <div>
-                  <p class="lede" style="margin-bottom:1rem">BlockSeen collects zero user data and makes zero outbound network requests. All settings stay in local Chrome storage, and optional popup diagnostics are redacted in memory and automatically cleared when you close your browser.</p>
-                  <div class="table-wrap">
-                    <table>
-                      <thead><tr><th scope="col">Declared permission</th><th scope="col">Used for</th></tr></thead>
-                      <tbody>
-                        <tr><td data-label="Declared permission"><code>storage</code></td><td data-label="Used for">Your three toggle settings, plus redacted per-session diagnostic counters.</td></tr>
-                        <tr><td data-label="Declared permission"><code>*.messenger.com</code></td><td data-label="Used for">Primary messaging surface.</td></tr>
-                        <tr><td data-label="Declared permission"><code>www.facebook.com</code><br /><code>web.facebook.com</code></td><td data-label="Used for">Secondary desktop messaging surfaces.</td></tr>
-                        <tr><td data-label="Declared permission"><code>www.fbsbx.com/*</code></td><td data-label="Used for">Meta&rsquo;s E2EE proxy iframe. Active only on <code>/maw_proxy_page</code>.</td></tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <p style="margin-top:1.2rem"><a class="btn btn--ghost btn--sm" href="./privacy.html">Read the full privacy policy</a></p>
-                </div>
-                <div class="not-requested">
-                  <h3>Not requested</h3>
-                  <ul>
-                    <li><code>&lt;all_urls&gt;</code></li>
-                    <li>Cookie access</li>
-                    <li>Analytics or remote config</li>
-                    <li><code>eval()</code></li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="band" id="install" aria-labelledby="h-install">
-            <h2 id="h-install">Install: Chrome 119+, Store or source</h2>
-            <div class="band-body">
-              <div class="install">
-                <div class="install-store">
-                  <h3>Chrome Web Store <span class="stamp stamp--sm stamp--pen">In review</span></h3>
-                  <p>Packaged for Manifest V3 submission as <strong>BlockSeen &mdash; Hide Seen for Messenger</strong> (requires Google Chrome 119 or newer). The store link will be added here once the listing completes review.</p>
-                  <ol>
-                    <li>Install <strong>BlockSeen &mdash; Hide Seen for Messenger</strong>.</li>
-                    <li>Reload any already-open <code>messenger.com</code> or <code>facebook.com</code> tabs once.</li>
-                    <li>Click the toolbar icon to confirm status <code>ON</code> and toggle controls live without reloading.</li>
-                  </ol>
-                </div>
-                <div class="install-src">
-                  <h3>Build and load unpacked <span class="stamp stamp--sm stamp--ok">Available now</span></h3>
-                  <p>Requires Node.js <code>&gt;= 20</code> and <code>zip</code>. No <code>npm install</code> needed.</p>
-                  <pre><code>git clone https://github.com/huythedev/blockseen.git
+    <section class="section" id="install">
+      <div class="container">
+        <div class="section-head">
+          <h2>Install</h2>
+          <p>Requires Google Chrome 119 or newer.</p>
+        </div>
+        <div class="install-grid">
+          <div class="install-card install-card--primary">
+            <h3>Build and load unpacked <span class="badge chip--ok">Available now</span></h3>
+            <p>Requires Node.js <code>&gt;= 20</code> and <code>zip</code>. No <code>npm install</code> needed.</p>
+            <pre><code>git clone https://github.com/huythedev/blockseen.git
 cd blockseen
 npm run build      # bundles and icons into dist/
 npm test           # rebuilds, runs all 22 tests
 npm run validate   # manifest, scopes, privacy rules
 npm run package    # releases/blockseen-v0.1.0-verified.zip</code></pre>
-                  <ol>
-                    <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
-                    <li>Click <strong>Load unpacked</strong> and choose the generated <code>dist/</code> folder.</li>
-                    <li>Refresh open Messenger tabs once.</li>
-                  </ol>
-                </div>
-              </div>
-            </div>
-          </section>
-
+            <ol>
+              <li>Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
+              <li>Click <strong>Load unpacked</strong> and choose the generated <code>dist/</code> folder.</li>
+              <li>Refresh open Messenger tabs once.</li>
+            </ol>
+          </div>
+          <div class="install-card">
+            <h3>Chrome Web Store <span class="badge chip--warn">In review</span></h3>
+            <p>Packaged for Manifest V3 submission as <strong>BlockSeen &mdash; Hide Seen for Messenger</strong>. The store link will be added here once the listing completes review.</p>
+            <ol>
+              <li>Install <strong>BlockSeen &mdash; Hide Seen for Messenger</strong>.</li>
+              <li>Reload any already-open <code>messenger.com</code> or <code>facebook.com</code> tabs once.</li>
+              <li>Click the toolbar icon to confirm status <code>ON</code> and toggle controls live without reloading.</li>
+            </ol>
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   </main>
 
-  <footer class="foot">
-    <div class="wrap">
-      <nav aria-label="Footer">
-        <a href="./privacy.html">Privacy policy</a>
-        <a href="#features">Features</a>
-        <a href="#install">Install</a>
-        <a href="https://github.com/huythedev/blockseen">GitHub</a>
-        <span>MIT License</span>
-      </nav>
-      <p>BlockSeen is an independent extension and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. &ldquo;Messenger&rdquo; and &ldquo;Facebook&rdquo; are trademarks of Meta Platforms, Inc. Support questions can be submitted through the Chrome Web Store support page or the project&rsquo;s GitHub repository.</p>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <a class="brand" href="./">
+          <img src="./assets/icon128.png" alt="" width="24" height="24" />
+          <span>BlockSeen &mdash; Hide Seen for Messenger</span>
+        </a>
+        <div class="footer-links">
+          <a href="./privacy.html">Privacy policy</a>
+          <a href="https://github.com/huythedev/blockseen">GitHub</a>
+          <a href="#install">Install</a>
+          <span>MIT License</span>
+        </div>
+      </div>
+      <p class="footer-disclaimer">
+        BlockSeen is an independent extension and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc.
+        &ldquo;Messenger&rdquo; and &ldquo;Facebook&rdquo; are trademarks of Meta Platforms, Inc.
+        Support questions can be submitted through the Chrome Web Store support page or the project&rsquo;s GitHub repository.
+      </p>
     </div>
   </footer>
 </body>
