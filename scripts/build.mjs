@@ -3,7 +3,7 @@
  *
  * - Bundles ES modules under `src/` into self-contained, scope-isolated IIFE
  *   scripts in `dist/` (readable, unminified, auditable, zero npm packages).
- * - Generates crisp PNG icons (`16`, `32`, `48`, `128`) using Node's built-in `zlib`.
+ * - Copies PNG icons (`16`, `32`, `48`, `128`) from assets/logo/ (master: icon.svg).
  * - Validates syntax of every emitted bundle with `vm.Script`.
  */
 
@@ -11,7 +11,6 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import zlib from "node:zlib";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SRC_DIR = path.join(ROOT, "src");
@@ -154,112 +153,11 @@ ${moduleDefs}
     return bundle;
 }
 
-function crc32(buf) {
-    let crc = 0xffffffff;
-    for (let i = 0; i < buf.length; i += 1) {
-        crc ^= buf[i];
-        for (let bit = 0; bit < 8; bit += 1) {
-            crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
-        }
-    }
-    return (crc ^ 0xffffffff) >>> 0;
-}
-
-function pngChunk(type, data) {
-    const typeBuf = Buffer.from(type, "ascii");
-    const lenBuf = Buffer.alloc(4);
-    lenBuf.writeUInt32BE(data.length, 0);
-    const crcBuf = Buffer.alloc(4);
-    crcBuf.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])), 0);
-    return Buffer.concat([lenBuf, typeBuf, data, crcBuf]);
-}
-
-function generateShieldEyeIconPng(size) {
-    // Crisp dark-slate rounded badge with cyan shield-slash motif
-    const rawRows = [];
-    const center = (size - 1) / 2;
-    const radius = size * 0.44;
-
-    for (let y = 0; y < size; y += 1) {
-        const row = Buffer.alloc(1 + size * 4);
-        row[0] = 0; // filter: None
-        for (let x = 0; x < size; x += 1) {
-            const dx = x - center;
-            const dy = y - center;
-            const dist = Math.hypot(dx, dy);
-            const idx = 1 + x * 4;
-
-            if (dist > radius + 0.8) {
-                row[idx] = 0;
-                row[idx + 1] = 0;
-                row[idx + 2] = 0;
-                row[idx + 3] = 0;
-                continue;
-            }
-
-            // Anti-aliased edge
-            const edgeAlpha =
-                dist > radius - 0.5
-                    ? Math.max(0, Math.min(1, radius + 0.8 - dist))
-                    : 1;
-
-            // Eye contour + diagonal slash
-            const nx = dx / radius;
-            const ny = dy / radius;
-            const eyeArc =
-                Math.abs(ny) < 0.36 * (1 - nx * nx * 1.45) &&
-                Math.abs(nx) < 0.72;
-            const pupil = Math.hypot(nx, ny) < 0.18;
-            const slash =
-                Math.abs(nx + ny) < Math.max(0.11, 1.3 / size) &&
-                Math.hypot(nx, ny) < 0.72;
-
-            let r = 15;
-            let g = 23;
-            let b = 42;
-
-            if (slash) {
-                r = 245;
-                g = 158;
-                b = 11;
-            } else if (eyeArc && !pupil) {
-                r = 56;
-                g = 189;
-                b = 248;
-            }
-
-            row[idx] = r;
-            row[idx + 1] = g;
-            row[idx + 2] = b;
-            row[idx + 3] = Math.round(edgeAlpha * 255);
-        }
-        rawRows.push(row);
-    }
-
-    const ihdr = Buffer.alloc(13);
-    ihdr.writeUInt32BE(size, 0);
-    ihdr.writeUInt32BE(size, 4);
-    ihdr[8] = 8; // bit depth
-    ihdr[9] = 6; // RGBA
-    ihdr[10] = 0;
-    ihdr[11] = 0;
-    ihdr[12] = 0;
-
-    const idat = zlib.deflateSync(Buffer.concat(rawRows), { level: 9 });
-    return Buffer.concat([
-        Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-        pngChunk("IHDR", ihdr),
-        pngChunk("IDAT", idat),
-        pngChunk("IEND", Buffer.alloc(0)),
-    ]);
-}
-
 function build() {
     fs.rmSync(DIST_DIR, { recursive: true, force: true });
     fs.mkdirSync(path.join(DIST_DIR, "js"), { recursive: true });
     fs.mkdirSync(path.join(DIST_DIR, "popup"), { recursive: true });
     fs.mkdirSync(path.join(DIST_DIR, "icons"), { recursive: true });
-    fs.mkdirSync(path.join(ROOT, "assets", "icons"), { recursive: true });
 
     for (const target of BUNDLE_TARGETS) {
         const bundle = emitBundle(target.entry);
@@ -281,9 +179,10 @@ function build() {
     );
 
     for (const size of [16, 32, 48, 128]) {
-        const png = generateShieldEyeIconPng(size);
-        fs.writeFileSync(path.join(ROOT, "assets", "icons", `icon${size}.png`), png);
-        fs.writeFileSync(path.join(DIST_DIR, "icons", `icon${size}.png`), png);
+        fs.copyFileSync(
+            path.join(ROOT, "assets", "logo", `icon${size}.png`),
+            path.join(DIST_DIR, "icons", `icon${size}.png`),
+        );
     }
 
     setDeterministicMtimes(DIST_DIR, new Date("2026-12-01T00:00:00.000Z"));
