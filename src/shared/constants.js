@@ -7,7 +7,7 @@
  * are executed and recorded against the exact packaged build checksum.
  */
 
-export const EXTENSION_VERSION = "0.1.0";
+export const EXTENSION_VERSION = "0.1.1";
 export const DIAGNOSTIC_SCHEMA_VERSION = 1;
 
 export const BUILD_VERIFICATION = Object.freeze({

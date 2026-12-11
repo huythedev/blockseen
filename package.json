@@ -1,6 +1,6 @@
 {
   "name": "blockseen",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Chrome Manifest V3 extension to suppress outgoing Messenger Seen receipts while preserving messaging and encrypted history.",
   "type": "module",
   "private": true,

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "BlockSeen — Hide Seen for Messenger",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minimum_chrome_version": "119",
   "description": "Suppresses outgoing read receipts for Messenger (including E2EE chats) while preserving messaging and encrypted history.",
   "permissions": [

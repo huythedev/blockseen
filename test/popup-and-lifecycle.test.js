@@ -158,7 +158,7 @@ test("Popup HTML excludes Let-Seen-through / Typing / Story features and control
 
     assert.equal(
         dom.byId.get("versionLabel").textContent,
-        "v0.1.0",
+        "v0.1.1",
     );
     assert.equal(dom.byId.get("statusBadge").textContent, "RLD");
     assert.match(dom.byId.get("statusTitle").textContent, /Reload tab required/);
