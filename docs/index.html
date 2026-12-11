@@ -46,10 +46,10 @@
             while message sending, encrypted history, typing, and media playback stay completely native.
           </p>
           <div class="actions">
-            <a data-i="i7" class="btn" href="#install">Install BlockSeen</a>
+            <a data-i="i7" class="btn" href="https://chromewebstore.google.com/detail/blockseen-%E2%80%94-hide-seen-for/nigkghhidkiliplpdbiddbjjdganhfja" target="_blank" rel="noopener">Add to Chrome</a>
             <a data-i="i8" class="btn btn--ghost" href="https://github.com/huythedev/blockseen">View on GitHub</a>
           </div>
-          <p data-i="i9" class="hero-note">Chrome Web Store listing is in review. You can build and load it from source today.</p>
+          <p data-i="i9" class="hero-note">Available now on the Chrome Web Store, or <a href="#install">build from source</a>.</p>
           <ul class="hero-facts" aria-label="Key facts">
             <li><strong>Chrome 119+</strong></li>
             <li data-i="i10"><strong>0</strong> external servers</li>
@@ -259,7 +259,17 @@
         </div>
         <div class="install-grid">
           <div class="install-card install-card--primary">
-            <h3 data-i="i66">Build and load unpacked <span class="badge chip--ok">Available now</span></h3>
+            <h3 data-i="i71">Chrome Web Store <span class="badge chip--ok">Recommended</span></h3>
+            <p data-i="i72">Install the signed Manifest V3 package directly from the Chrome Web Store as <strong>BlockSeen &mdash; Hide Seen for Messenger</strong>.</p>
+            <p><a data-i="i80" class="btn btn--sm" href="https://chromewebstore.google.com/detail/blockseen-%E2%80%94-hide-seen-for/nigkghhidkiliplpdbiddbjjdganhfja" target="_blank" rel="noopener">Open in Chrome Web Store</a></p>
+            <ol>
+              <li data-i="i73">Click <strong>Add to Chrome</strong> on the Chrome Web Store listing.</li>
+              <li data-i="i74">Reload any already-open <code>messenger.com</code> or <code>facebook.com</code> tabs once.</li>
+              <li data-i="i75">Click the toolbar icon to confirm status <code>ON</code> and toggle controls live without reloading.</li>
+            </ol>
+          </div>
+          <div class="install-card">
+            <h3 data-i="i66">Build and load unpacked <span class="badge chip--muted">From source</span></h3>
             <p data-i="i67">Requires Node.js <code>&gt;= 20</code> and <code>zip</code>. No <code>npm install</code> needed.</p>
             <pre><code>git clone https://github.com/huythedev/blockseen.git
 cd blockseen
@@ -271,15 +281,6 @@ npm run package    # releases/blockseen-v0.1.1-verified.zip</code></pre>
               <li data-i="i68">Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
               <li data-i="i69">Click <strong>Load unpacked</strong> and choose the generated <code>dist/</code> folder.</li>
               <li data-i="i70">Refresh open Messenger tabs once.</li>
-            </ol>
-          </div>
-          <div class="install-card">
-            <h3 data-i="i71">Chrome Web Store <span class="badge chip--warn">In review</span></h3>
-            <p data-i="i72">Packaged for Manifest V3 submission as <strong>BlockSeen &mdash; Hide Seen for Messenger</strong>. The store link will be added here once the listing completes review.</p>
-            <ol>
-              <li data-i="i73">Install <strong>BlockSeen &mdash; Hide Seen for Messenger</strong>.</li>
-              <li data-i="i74">Reload any already-open <code>messenger.com</code> or <code>facebook.com</code> tabs once.</li>
-              <li data-i="i75">Click the toolbar icon to confirm status <code>ON</code> and toggle controls live without reloading.</li>
             </ol>
           </div>
         </div>
