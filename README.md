@@ -1,9 +1,9 @@
-# BlockSeen — Chrome Manifest V3 Messenger Seen Suppressor
+# BlockSeen — Hide Seen, Stories, Typing & Online (Chrome MV3)
 
 > **Current Build Status: `VERIFIED (BOUNDED)` (`v0.2.0`, Messenger/FB Seen verified `2026-12-02`)**  
 > Verified with live positive control + independent sender-side checks on `messenger.com` (standard & E2EE chats) and desktop `facebook.com` messaging, with `Window Focus Interception` both ON and OFF, and normal outgoing message sending (`Sending -> Sent`). Remaining untested edge cases (such as same-session account switching) are documented in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
-BlockSeen is a minimal, privacy-focused Chrome Manifest V3 extension designed to let you open and read Messenger conversations—including end-to-end encrypted (`E2EE` / `MAW`) chats—without sending outgoing **"Seen"** read receipts, while preserving normal messaging, encrypted history hydration, delivery acknowledgements, media playback, and keyboard input.
+BlockSeen is a lightweight, zero-dependency Chrome Manifest V3 privacy extension that lets you read messages and browse anonymously across **Messenger**, **Facebook**, **Instagram**, and **TikTok**—with **independent per-platform tabs**, **EN/VI localization**, and **Light/Dark mode**—while keeping messaging, encrypted (`E2EE` / `MAW`) history hydration, delivery acknowledgements, media playback, and keyboard input completely native.
 
 ---
 
@@ -21,7 +21,7 @@ An unpacked build is compiled into `dist/` (and packaged at `releases/blockseen-
    ```text
    dist/
    ```
-4. **Reload any already-open `messenger.com` or `facebook.com` tabs once** so `document_start` hooks attach before Meta's module loader (`window.__d`) and worker bridges initialize.
+4. **Reload any already-open `messenger.com`, `facebook.com`, `instagram.com`, or `tiktok.com` tabs once** so `document_start` hooks attach before page scripts and worker bridges initialize.
 
 ### Rebuild, Validate, Test, and Package from Source
 Requires Node.js `>= 20` (tested on `v22.21.1`) and `zip`. **Zero `npm install` or third-party dependencies are required:**
@@ -30,7 +30,7 @@ Requires Node.js `>= 20` (tested on `v22.21.1`) and `zip`. **Zero `npm install` 
 cd blockseen
 npm run build      # Rebuilds dist/ bundles and PNG icons from src/
 npm run validate   # Verifies MV3 manifest, minimal permissions, and privacy rules
-npm test           # Rebuilds dist/ and runs all 22 automated regression tests
+npm test           # Rebuilds dist/ and runs all 26 automated regression tests
 npm run package    # Builds, validates, and creates releases/blockseen-v0.2.0-verified.zip + .sha256
 ```
 
@@ -50,35 +50,22 @@ npm run package    # Builds, validates, and creates releases/blockseen-v0.2.0-ve
 
 ---
 
-## 2.5 Roadmap (Coming Soon)
+## 3. Controls & Per-Platform Behavior (`v0.2.0`)
 
-The following privacy features and platforms are planned for upcoming releases (none of their permissions are requested yet in `v0.1.x`):
+The toolbar popup separates **Facebook / Messenger**, **Instagram**, and **TikTok** into dedicated tabs with **independent per-platform settings** (auto-selecting the active tab's platform when opened), plain-language dynamic **ON / OFF** explanations, **English / Vietnamese** flag switch, and **Light / Dark** theme toggle:
 
-- **Facebook & Messenger:**
-  - View Facebook **Stories & Reels** anonymously (without appearing in viewer lists)
-  - **Typing Indicator Block** (hide outgoing "is typing…" while preserving E2EE stability)
-  - **Online / Active Status Block** (browse and read without broadcasting active presence)
-- **Instagram:**
-  - Read **DMs** anonymously (block Seen receipts)
-  - View **Stories, Highlights & Reels** anonymously
-  - Hide **Typing Indicator** & **Online / Active Status**
-- **TikTok:**
-  - Read **DMs** anonymously
-  - View **Stories, Videos & Profiles** anonymously (without triggering profile/post view history)
-  - Hide **Typing Indicator** & **Online Status**
-- **Smart Privacy Controls:**
-  - Per-platform toggles & quick pause timer — always 100% on-device with zero telemetry.
+### Per-Platform Privacy Shields (Facebook, Instagram & TikTok)
+- **Hide "Seen" in chats / DMs** *(Default: ON)* — Suppresses outgoing read receipts across standard & E2EE Messenger/FB chats, Instagram Direct (`direct_v2/.../seen`), and TikTok Direct (`mark_read`).
+- **Anonymous Stories, Reels & Profiles** *(Default: OFF)* — Blocks outgoing view-tracking mutations and endpoints (`StoriesUpdateSeenStateMutation`, `PolarisStoriesV3SeenMutation`, `/stories/reel/seen`, TikTok story & profile view reports) while keeping media queries & playback untouched.
+- **Hide Typing Indicator** *(Default: OFF)* — Suppresses outgoing typing packets (`/ajax/messaging/typ.php`, Lightspeed Task `3`, Instagram `indicate_activity`, TikTok `send_typing`) while keeping `MAWBridgeTypingIndicatorSenderId` and `MAWSecureTypingState` 100% native so E2EE chats never break.
+- **Hide Online / Active Status** *(Default: OFF)* — Suppresses outgoing presence/active pings (Lightspeed Task `123`, MQTT `foreground_state`, `/ajax/presence/reconnect.php`, Instagram `co_presence`, TikTok online heartbeats).
 
----
+### Facebook / Messenger Advanced Options (Facebook Tab)
+- **Hide active window focus** *(Default: ON · Recommended)* — Reports `document.hasFocus() === false` on active chats while keeping `document.visibilityState === "visible"` and composer element focus intact for smooth typing, IME, scrolling, and video playback.
+- **Keep unread blue dot** *(Default: OFF · Optional)* — Separately guards local UI automatic-read callbacks (`useMWPSafelyMarkThreadAsRead`, `useMAWMarkThreadAsRead`, and Facebook `useMWV2SendOpenMessage*`). **Local unread dots and sender-visible `Seen` receipts are independent.**
 
-## 3. Controls & Operational Behavior
-
-- **Hide Seen (Read Receipts)** *(Default: ON)* — Master switch controlling all outgoing read-receipt interception layers. Persisted in `chrome.storage.local` and synced live across open tabs.
-- **Window Focus Interception** *(Default: ON)* — Reports `document.hasFocus() === false` and suppresses window/document-target focus events on conversation routes while keeping `document.visibilityState === "visible"` and preserving element-level `focusin` on the message composer so typing, IME, scrolling, history loading, and media playback work normally. Separately toggleable so focus behavior can be tested independently.
-- **Keep Local Unread Dot (Optional)** *(Default: OFF)* — Separately guards local UI automatic-read callbacks (`useMWPSafelyMarkThreadAsRead`, `useMAWMarkThreadAsRead`, and Facebook `useMWV2SendOpenMessage*`). **Local unread dots and sender-visible `Seen` receipts are independent**: a disappearing local blue dot when this option is OFF does *not* mean the sender received `Seen`.
-- **Not Yet Shipped in `v0.1.x`:**
+- **Intentionally Excluded:**
   - **No per-chat *"Let Seen through for this chat"*:** Omitted to avoid a documented E2EE proxy-frame race where `www.fbsbx.com/maw_proxy_page` lacks the thread ID in its URL and rapid chat switching (`<100ms`) can leak `Seen` to the next chat.
-  - **Story view, typing indicator, and online status blocking:** Planned as opt-in features in upcoming releases (see **Roadmap** above) once verified without impacting `MAWBridgeTypingIndicatorSenderId` or encrypted chat hydration.
 
 ### Reload Requirements & Disabling Protection While an Unread Chat Is Open
 1. **Initial Tab Reload:** Tabs opened *before* BlockSeen was installed or reloaded in `chrome://extensions` show **`Reload tab required` (`RLD`)** and must be refreshed once so `document_start` hooks wrap `window.__d`, `MessagePort`, and `WebSocket` prior to app boot. Subsequent toggle changes apply **immediately without reloading**.
@@ -91,7 +78,7 @@ The following privacy features and platforms are planned for upcoming releases (
 
 ## 4. Privacy & Permissions
 
-- **Permissions:** Only `"storage"`, plus narrow `"host_permissions"` for `https://*.messenger.com/*`, `https://www.facebook.com/*`, `https://web.facebook.com/*`, and `https://www.fbsbx.com/*`. The content script is injected on `www.fbsbx.com/*` (Chrome requires a `/*` path with `match_origin_as_fallback`) but exits immediately on every path except `/maw_proxy_page`.
+- **Permissions:** Only `"storage"`, plus narrow `"host_permissions"` for `https://*.messenger.com/*`, `https://www.facebook.com/*`, `https://web.facebook.com/*`, `https://www.fbsbx.com/*`, `https://*.instagram.com/*`, and `https://*.tiktok.com/*`. The content script is injected on `www.fbsbx.com/*` (Chrome requires a `/*` path with `match_origin_as_fallback`) but exits immediately on every path except `/maw_proxy_page`.
 - **Zero External Traffic:** No analytics, telemetry, remote config, external status fetches, `eval`, or cookie access.
 - **Redacted Local Diagnostics:** Counters and static Meta module names stay in local memory / session storage and strip any strings containing account/thread IDs (`>= 6` digits) or message content.
 - **Privacy Policy:** See [PRIVACY.md](PRIVACY.md) for the full Chrome Web Store privacy policy.
