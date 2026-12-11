@@ -358,6 +358,16 @@ export function createSimulatedPage(options = {}) {
         async text() {
             return String(this._body ?? "");
         }
+        async arrayBuffer() {
+            if (this._body instanceof ArrayBuffer) return this._body;
+            if (ArrayBuffer.isView(this._body)) {
+                return this._body.buffer.slice(
+                    this._body.byteOffset,
+                    this._body.byteOffset + this._body.byteLength,
+                );
+            }
+            return new TextEncoder().encode(String(this._body ?? "")).buffer;
+        }
         async json() {
             return JSON.parse(String(this._body ?? "{}"));
         }

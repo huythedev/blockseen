@@ -15,7 +15,11 @@
 
 import { SAFE_WATERMARK_LEADING_DIGIT } from "./constants.js";
 import { rewriteJsonSourcePreservingSpans } from "./json-spans.js";
-import { isMessageRequestRouteText, normalizeIdentity } from "./surface.js";
+import {
+    isMessageRequestRouteText,
+    isTikTokHost,
+    normalizeIdentity,
+} from "./surface.js";
 
 const MESSAGE_CONTENT_KEYS = new Set([
     "text",
@@ -214,13 +218,38 @@ const LEGACY_SEEN_URL_PATTERNS = [
     "/ajax/mercury/read_receipts.php",
     "/ajax/messaging/read_receipts.php",
     "/ajax/chat/read_receipts.php",
+];
+
+const TIKTOK_MARK_READ_PATHS = new Set([
+    "/v3/conversation/mark_read",
+    "/v2/conversation/mark_read",
+    "/v1/conversation/mark_read",
     "/v1/message/mark_read",
     "/v2/message/mark_read",
     "/im/conversation/mark_read",
     "/im/mark_conversation_read",
     "/api/im/mark_read",
     "/tiktok/im/mark_read",
-];
+]);
+
+function normalizePathname(pathname) {
+    const lower = String(pathname || "").toLowerCase();
+    return lower.length > 1 ? lower.replace(/\/+$/, "") : lower;
+}
+
+export function isTikTokMarkReadEndpoint(urlString, method = "POST", baseUrl = "") {
+    if (String(method || "GET").toUpperCase() !== "POST") return false;
+    try {
+        const parsed = baseUrl
+            ? new URL(String(urlString || ""), baseUrl)
+            : new URL(String(urlString || ""));
+        if (parsed.protocol !== "https:") return false;
+        if (!isTikTokHost(parsed.hostname)) return false;
+        return TIKTOK_MARK_READ_PATHS.has(normalizePathname(parsed.pathname));
+    } catch (_err) {
+        return false;
+    }
+}
 
 const INSTAGRAM_SEEN_URL_RE =
     /\/(?:api\/v1\/)?direct_v2\/(?:web\/)?threads\/[^/?#]+(?:\/items\/[^/?#]+)?\/seen\/?(?:$|\?)/i;
@@ -1072,28 +1101,57 @@ export function neutralizeOutgoingReceiptFlagsInArgs(args) {
  * Inspects URL-encoded / GraphQL form bodies (e.g. `/ls_req` or `/api/graphql/`).
  * Returns `{ action: "allow" | "block" | "sanitize", body }`.
  */
+export function matchDedicatedHttpEndpointUrl(
+    urlString,
+    method = "POST",
+    policy = DEFAULT_POLICY,
+    baseUrl = "",
+) {
+    if (isStaticOrMediaUrl(urlString, method)) {
+        return { matched: false };
+    }
+    const p = resolvePolicy(policy);
+
+    if (p.blockSeen) {
+        if (isTikTokMarkReadEndpoint(urlString, method, baseUrl)) {
+            return { matched: true, category: "seen", preferProtobufResponse: true };
+        }
+        if (isLegacySeenEndpointUrl(urlString)) {
+            return { matched: true, category: "seen", preferProtobufResponse: false };
+        }
+    }
+    if (p.blockStoryView && isStoryViewEndpointUrl(urlString)) {
+        return { matched: true, category: "story", preferProtobufResponse: false };
+    }
+    if (p.blockTyping && isTypingEndpointUrl(urlString)) {
+        return { matched: true, category: "typing", preferProtobufResponse: false };
+    }
+    if (p.blockOnlineStatus && isOnlineStatusEndpointUrl(urlString)) {
+        return { matched: true, category: "online", preferProtobufResponse: false };
+    }
+    return { matched: false };
+}
+
 export function inspectAndSanitizeHttpPayload(
     body,
     urlString,
     method = "POST",
     policy = DEFAULT_POLICY,
+    baseUrl = "",
 ) {
     if (isStaticOrMediaUrl(urlString, method)) {
         return { action: "allow", body };
     }
     const p = resolvePolicy(policy);
 
-    if (p.blockSeen && isLegacySeenEndpointUrl(urlString)) {
-        return { action: "block", body: undefined, category: "seen" };
-    }
-    if (p.blockStoryView && isStoryViewEndpointUrl(urlString)) {
-        return { action: "block", body: undefined, category: "story" };
-    }
-    if (p.blockTyping && isTypingEndpointUrl(urlString)) {
-        return { action: "block", body: undefined, category: "typing" };
-    }
-    if (p.blockOnlineStatus && isOnlineStatusEndpointUrl(urlString)) {
-        return { action: "block", body: undefined, category: "online" };
+    const dedicated = matchDedicatedHttpEndpointUrl(urlString, method, p, baseUrl);
+    if (dedicated.matched) {
+        return {
+            action: "block",
+            body: undefined,
+            category: dedicated.category,
+            preferProtobufResponse: dedicated.preferProtobufResponse,
+        };
     }
     if (!body) {
         return { action: "allow", body };

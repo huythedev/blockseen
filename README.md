@@ -1,6 +1,6 @@
 # BlockSeen — Hide Seen, Stories, Typing & Online (Chrome MV3)
 
-> **Current Build Status: `VERIFIED (BOUNDED)` (`v0.2.0`, Messenger/FB Seen verified `2026-12-02`)**  
+> **Current Build Status: `VERIFIED (BOUNDED)` (`v0.2.0`, Messenger/FB verified `2026-12-02`, Instagram & TikTok verified `2026-12-11`)**  
 > Verified with live positive control + independent sender-side checks on `messenger.com` (standard & E2EE chats) and desktop `facebook.com` messaging, with `Window Focus Interception` both ON and OFF, and normal outgoing message sending (`Sending -> Sent`). Remaining untested edge cases (such as same-session account switching) are documented in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 BlockSeen is a lightweight, zero-dependency Chrome Manifest V3 privacy extension that lets you read messages and browse anonymously across **Messenger**, **Facebook**, **Instagram**, and **TikTok**—with **independent per-platform tabs**, **EN/VI localization**, and **Light/Dark mode**—while keeping messaging, encrypted (`E2EE` / `MAW`) history hydration, delivery acknowledgements, media playback, and keyboard input completely native.
@@ -30,7 +30,7 @@ Requires Node.js `>= 20` (tested on `v22.21.1`) and `zip`. **Zero `npm install` 
 cd blockseen
 npm run build      # Rebuilds dist/ bundles and PNG icons from src/
 npm run validate   # Verifies MV3 manifest, minimal permissions, and privacy rules
-npm test           # Rebuilds dist/ and runs all 26 automated regression tests
+npm test           # Rebuilds dist/ and runs all 28 automated regression tests
 npm run package    # Builds, validates, and creates releases/blockseen-v0.2.0-verified.zip + .sha256
 ```
 
@@ -44,8 +44,8 @@ npm run package    # Builds, validates, and creates releases/blockseen-v0.2.0-ve
 | `https://www.fbsbx.com/maw_proxy_page` (matched via `https://www.fbsbx.com/*`) | **Supported Subframe (Verified `2026-12-02`)** | Covers Meta's cross-origin encrypted MAW proxy iframe (`all_frames: true`). Non-MAW paths on `www.fbsbx.com` exit immediately with zero hooks installed. |
 | `https://www.facebook.com/*`, `https://web.facebook.com/*` | **Secondary Target (Verified `2026-12-02`)** | Covers `/messages/*` and feed Messenger mini-chats. Non-messaging routes (e.g. `/watch`) keep native focus so video players never stall. |
 | Message Requests (`/requests`, `folder=message_requests`) | **Native Bypass (Intentional)** | Keeps native focus and hydration untouched so pending/filtered message requests load reliably. |
-| `https://*.instagram.com/*` | **Supported (`v0.2.0`)** | Anonymous DM read receipts, Stories/Highlights/Reels views, typing indicators, and online status via transport & Worker/MessagePort guards. |
-| `https://*.tiktok.com/*` | **Supported (`v0.2.0`)** | Anonymous DM read receipts, Stories & profile views, typing indicators, and online status on TikTok Web. |
+| `https://*.instagram.com/*` | **Supported (Verified `2026-12-11`)** | Verified anonymous DM read receipts, Stories/Highlights/Reels views, typing indicators, and online status via transport & Worker/MessagePort guards. |
+| `https://*.tiktok.com/*` | **Supported (Verified `2026-12-11`)** | Verified DM read-receipt suppression over Frontier WebSocket (`wss://im-ws-*.tiktok.com/ws/v2`) + HTTP protobuf fallback, plus Stories/profile views, typing indicators, and online status on TikTok Web. |
 | `m.facebook.com`, `mbasic.facebook.com`, WhatsApp Web, Native Apps | **Unsupported** | Explicitly labelled **Unsupported** in popup UI. |
 
 ---

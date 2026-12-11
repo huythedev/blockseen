@@ -321,3 +321,247 @@ test("Per-platform settings isolate Facebook, Instagram, and TikTok independentl
     });
     assert.equal(ttPage.fetchCalls.length, 0, "TikTok story view blocked when enabled on TikTok");
 });
+
+test("TikTok Web protobuf POST /v3/conversation/mark_read is suppressed across fetch, Request, and XHR (homepage & /messages) while preserving sends, history, delivery acks, lookalikes, and Meta task 604", async () => {
+    // Minimal realistic protobuf payload matching matrix-tiktok MarkConversationReadRequest:
+    // field 1 (varint cmd=604: 0x08 0xdc 0x04), field 2 (sub_command=1: 0x10 0x01),
+    // field 9 (client_platform="web"), plus non-UTF8 opaque bytes (0xff 0xfe).
+    const protoMarkReadBytes = new Uint8Array([
+        0x08, 0xdc, 0x04, 0x10, 0x01, 0x4a, 0x03, 0x77, 0x65, 0x62, 0xff, 0xfe, 0x80, 0x01,
+    ]);
+    const protoSendMsgBytes = new Uint8Array([
+        0x08, 0x64, 0x12, 0x1b, ...Buffer.from("/v3/conversation/mark_read!"), 0xff, 0x80,
+    ]);
+
+    const chromeEnv = createFakeChromeEnv();
+    const { chrome: popupChrome } = bootBackgroundInVm(chromeEnv);
+
+    // 1. Homepage URL (where TikTok inbox panel opens with dm-new-conversation-item / dm-new-chatbox)
+    const homePage = createSimulatedPage({
+        url: "https://www.tiktok.com/",
+        chromeEnv,
+        tabId: 71,
+        frameId: 0,
+    });
+    await sleep(30);
+
+    const markReadUrl =
+        "https://im-api-sg.tiktok.com/v3/conversation/mark_read?aid=1988&version_code=1.0.0&app_name=tiktok_web&device_platform=web_pc&msToken=tok";
+
+    // Protection ON (default tiktok.hideSeen === true): fetch(url, init) with Uint8Array protobuf
+    const resp1 = await homePage.win.fetch(markReadUrl, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-protobuf",
+            Accept: "application/x-protobuf",
+        },
+        body: protoMarkReadBytes,
+    });
+    assert.equal(homePage.fetchCalls.length, 0, "protobuf POST /v3/conversation/mark_read blocked on homepage");
+    assert.equal(resp1.status, 200);
+    const buf1 = await resp1.arrayBuffer();
+    assert.equal(buf1.byteLength, 0, "synthetic protobuf response returns empty ArrayBuffer(0)");
+
+    // fetch(new Request(...)) with protobuf body
+    if (typeof homePage.win.Request === "function") {
+        const req = new homePage.win.Request(markReadUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-protobuf",
+                Accept: "application/x-protobuf",
+            },
+            body: protoMarkReadBytes,
+        });
+        const respReq = await homePage.win.fetch(req);
+        assert.equal(homePage.fetchCalls.length, 0, "Request-based protobuf mark_read blocked");
+        assert.equal(respReq.status, 200);
+    }
+
+    // XHR with arraybuffer responseType and protobuf Content-Type
+    const xhr = new homePage.win.XMLHttpRequest();
+    xhr.responseType = "arraybuffer";
+    let xhrLoaded = false;
+    xhr.onload = () => {
+        xhrLoaded = true;
+    };
+    xhr.open("POST", "https://im-api-va.tiktok.com/v3/conversation/mark_read?aid=1988");
+    xhr.setRequestHeader?.("Content-Type", "application/x-protobuf");
+    xhr.send(protoMarkReadBytes);
+    await sleep(10);
+    assert.equal(xhr.sentBodies.length, 0, "XHR protobuf /v3/conversation/mark_read blocked");
+    assert.equal(xhr.status, 200);
+    assert.ok(xhr.response instanceof ArrayBuffer || xhr.response?.byteLength === 0);
+    assert.equal(xhrLoaded, true, "blocked XHR completes synthetically for caller");
+
+    // Pass-through: message send (even containing '/v3/conversation/mark_read' text), history, delivery ack, and lookalikes
+    await homePage.win.fetch("https://im-api-sg.tiktok.com/v1/message/send?aid=1988", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-protobuf" },
+        body: protoSendMsgBytes,
+    });
+    await homePage.win.fetch("https://im-api-sg.tiktok.com/v1/message/get_by_conversation?aid=1988", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-protobuf" },
+        body: protoMarkReadBytes,
+    });
+    await homePage.win.fetch("https://im-api-sg.tiktok.com/v1/message/delivery_ack?aid=1988", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-protobuf" },
+        body: protoMarkReadBytes,
+    });
+    // Lookalike method (GET), lookalike host, lookalike query param
+    await homePage.win.fetch(markReadUrl, { method: "GET" });
+    await homePage.win.fetch("https://not-tiktok.com/v3/conversation/mark_read", {
+        method: "POST",
+        body: protoMarkReadBytes,
+    });
+    await homePage.win.fetch(
+        "https://www.tiktok.com/api/other?redirect=/v3/conversation/mark_read",
+        { method: "POST", body: protoMarkReadBytes },
+    );
+    assert.equal(
+        homePage.fetchCalls.length,
+        6,
+        "sends, history, delivery acks, GET, non-TikTok host, and query-param lookalikes all pass through",
+    );
+
+    // Protection OFF (tiktok.hideSeen === false) -> mark_read passes through
+    await popupChrome.storage.local.set({
+        [STORAGE_KEYS.SETTINGS]: {
+            platforms: {
+                facebook: { hideSeen: true, blockStoryView: false, blockTyping: false, blockOnlineStatus: false, focusGuard: true, preserveLocalUnread: false },
+                instagram: { hideSeen: true, blockStoryView: false, blockTyping: false, blockOnlineStatus: false },
+                tiktok: { hideSeen: false, blockStoryView: false, blockTyping: false, blockOnlineStatus: false },
+            },
+        },
+    });
+    await sleep(30);
+    await homePage.win.fetch(markReadUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-protobuf" },
+        body: protoMarkReadBytes,
+    });
+    assert.equal(homePage.fetchCalls.length, 7, "mark_read passes when TikTok Hide Seen is OFF");
+
+    // Verify Meta reaction task 604 (SendReactionV2) on Messenger is NOT affected by TikTok's 604
+    const msgPage = createSimulatedPage({
+        url: "https://www.messenger.com/t/555",
+        chromeEnv,
+        tabId: 72,
+        frameId: 0,
+    });
+    await sleep(20);
+    const ws = new msgPage.win.WebSocket("wss://edge-chat.messenger.com/chat");
+    ws.send(
+        JSON.stringify({
+            tasks: [{ label: "604", payload: JSON.stringify({ thread_id: 555, reaction: "👍" }) }],
+        }),
+    );
+    assert.equal(ws.sent.length, 1, "Meta SendReactionV2 (task 604) remains completely untouched");
+});
+
+// --- TikTok Frontier WebSocket mark-read (captured live 2026-12-11) ---------
+// wss://im-ws-sg.tiktok.com/ws/v2 binary frame:
+//   Frame{1 seqid, 2 logid, 3 service=5, 4 method=1, 5 headers*, 7 "pb", 8 payload}
+//   payload = Request{1 cmd, 2 seq, 3 "1.8.5", 8 body}, body = {604: MarkConversationRead{...}}
+function pbVarint(n) {
+    const out = [];
+    let v = BigInt(n);
+    do {
+        let b = Number(v & 0x7fn);
+        v >>= 7n;
+        if (v > 0n) b |= 0x80;
+        out.push(b);
+    } while (v > 0n);
+    return out;
+}
+const pbInt = (field, n) => [...pbVarint(field * 8), ...pbVarint(n)];
+const pbBytes = (field, bytes) => [...pbVarint(field * 8 + 2), ...pbVarint(bytes.length), ...bytes];
+const pbStr = (field, s) => pbBytes(field, [...Buffer.from(s)]);
+
+function tiktokFrontierFrame({ cmd, bodyField, payloadType = "pb" }) {
+    const inner = [
+        ...pbStr(1, "0:1:1111111111111111111:2222222222222222222"),
+        ...pbInt(2, 7479476103766212880n),
+        ...pbInt(3, 1),
+        ...pbInt(4, 1797003392968494n),
+        ...pbInt(11, 757),
+    ];
+    const request = [
+        ...pbInt(1, cmd),
+        ...pbInt(2, 10020),
+        ...pbStr(3, "1.8.5"),
+        ...pbStr(4, ""),
+        ...pbInt(5, 3),
+        ...pbBytes(8, pbBytes(bodyField, inner)),
+        ...pbStr(9, "device"),
+        ...pbStr(11, "web"),
+    ];
+    return new Uint8Array([
+        ...pbInt(1, 10020),
+        ...pbInt(2, 1797003415913n),
+        ...pbInt(3, 5),
+        ...pbInt(4, 1),
+        ...pbBytes(5, [...pbStr(1, "aid"), ...pbStr(2, "1988")]),
+        ...pbStr(7, payloadType),
+        ...pbBytes(8, request),
+    ]);
+}
+
+test("TikTok Web Frontier WebSocket mark-read frame (cmd 2002, body field 604) is dropped only on TikTok sockets with Hide Seen ON", async () => {
+    const markRead = tiktokFrontierFrame({ cmd: 2002, bodyField: 604 });
+    const history = tiktokFrontierFrame({ cmd: 301, bodyField: 301 });
+    const sendMsg = tiktokFrontierFrame({ cmd: 100, bodyField: 100 });
+    const jsonTyped = tiktokFrontierFrame({ cmd: 2002, bodyField: 604, payloadType: "json" });
+
+    const chromeEnv = createFakeChromeEnv();
+    const { chrome: popupChrome } = bootBackgroundInVm(chromeEnv);
+    const page = createSimulatedPage({
+        url: "https://www.tiktok.com/messages",
+        chromeEnv,
+        tabId: 81,
+        frameId: 0,
+    });
+    await sleep(30);
+
+    const ws = new page.win.WebSocket("wss://im-ws-sg.tiktok.com/ws/v2?aid=1988");
+
+    // Protection ON (default): mark-read dropped as Uint8Array and as ArrayBuffer
+    ws.send(markRead);
+    ws.send(markRead.buffer.slice(0));
+    assert.equal(ws.sent.length, 0, "Frontier mark-read frame dropped");
+
+    // Pass-through: history, message send, non-"pb" payload, heartbeat text, truncated bytes
+    ws.send(history);
+    ws.send(sendMsg);
+    ws.send(jsonTyped);
+    ws.send("hi");
+    ws.send(markRead.slice(0, 40));
+    assert.equal(ws.sent.length, 5, "history, sends, other payload types, pings and junk pass");
+
+    // Same bytes on a Messenger socket are never touched (604 is Meta SendReactionV2 there)
+    const msgPage = createSimulatedPage({
+        url: "https://www.messenger.com/t/555",
+        chromeEnv,
+        tabId: 82,
+        frameId: 0,
+    });
+    await sleep(20);
+    const metaWs = new msgPage.win.WebSocket("wss://edge-chat.messenger.com/chat");
+    metaWs.send(markRead);
+    assert.equal(metaWs.sent.length, 1, "TikTok frame shape is not matched on Meta sockets");
+
+    // Protection OFF -> mark-read passes
+    await popupChrome.storage.local.set({
+        [STORAGE_KEYS.SETTINGS]: {
+            platforms: {
+                facebook: { hideSeen: true, blockStoryView: false, blockTyping: false, blockOnlineStatus: false, focusGuard: true, preserveLocalUnread: false },
+                instagram: { hideSeen: true, blockStoryView: false, blockTyping: false, blockOnlineStatus: false },
+                tiktok: { hideSeen: false, blockStoryView: false, blockTyping: false, blockOnlineStatus: false },
+            },
+        },
+    });
+    await sleep(30);
+    ws.send(markRead);
+    assert.equal(ws.sent.length, 6, "mark-read frame passes when TikTok Hide Seen is OFF");
+});

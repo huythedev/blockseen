@@ -14,8 +14,14 @@ export const BUILD_VERIFICATION = Object.freeze({
     version: EXTENSION_VERSION,
     verified: true,
     status: "VERIFIED (BOUNDED)",
-    verifiedSurfaces: Object.freeze(["messenger", "facebook", "maw_proxy"]),
-    verifiedAt: "2026-12-02",
+    verifiedSurfaces: Object.freeze([
+        "messenger",
+        "facebook",
+        "maw_proxy",
+        "instagram",
+        "tiktok",
+    ]),
+    verifiedAt: "2026-12-11",
     testedUnverifiedZipSha256:
         "b77aac9ee34879772b4f7a1fe70c5b8a322b9760151fd07c8933a92130abeaff",
     referenceGhostifyBaselineTag: "v2.1.1",
@@ -24,7 +30,7 @@ export const BUILD_VERIFICATION = Object.freeze({
     referenceGhostifyComparisonCommit: "57668643de39cadefb907f5357f8e86e145a01f5",
     referenceGhostifyHeadCommit: "e1ced81",
     referenceMautrixCommit: "13c9976cfaca13dfbd583ce4aba36568aaf174e4",
-    notes: "User-verified positive control + sender-side Seen suppression on messenger.com (standard & E2EE) and facebook.com messaging, with Focus Guard both ON and OFF, and normal outgoing message delivery. Same-session account switch remains untested.",
+    notes: "User-verified positive control + sender-side Seen suppression on messenger.com (standard & E2EE), facebook.com messaging, instagram.com, and tiktok.com DMs (Frontier WebSocket wss://im-ws-*.tiktok.com/ws/v2 + HTTP fallback), with normal outgoing message delivery. Same-session account switch remains untested.",
 });
 
 export const STORAGE_KEYS = Object.freeze({

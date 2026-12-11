@@ -15,12 +15,15 @@
 import {
     inspectAndSanitizeHttpPayload,
     isStaticOrMediaUrl,
+    matchDedicatedHttpEndpointUrl,
     sanitizeStructuredValue,
 } from "../shared/classifier.js";
 import {
     extractBinaryDescriptor,
     sanitizeBinaryFrame,
 } from "../shared/mqtt-framing.js";
+import { isTikTokHost } from "../shared/surface.js";
+import { isTikTokFrontierMarkReadFrame } from "../shared/tiktok-frontier.js";
 
 export function installTransportGuard(win, state) {
     if (!win || win.__BLOCKSEEN_TRANSPORT_GUARD_INSTALLED__) {
@@ -64,6 +67,15 @@ function hookWebSocketSend(win, state) {
                 sanitizeStructuredValue(val, depth, policy);
             const data = args[0];
 
+            // 0. TikTok IM mark-read rides a protobuf Frontier frame, not MQTT/JSON.
+            if (policy.blockSeen && isTikTokWebSocket(thisArg)) {
+                const desc = extractBinaryDescriptor(data);
+                if (desc && isTikTokFrontierMarkReadFrame(desc.bytes)) {
+                    state.increment("wsFramesBlocked");
+                    return undefined;
+                }
+            }
+
             // 1. Binary WebSocket frame (MQTT v3.1.1 PUBLISH, compact framed batch, or UTF-8 JSON)
             if (extractBinaryDescriptor(data)) {
                 const binRes = sanitizeBinaryFrame(data, sanitizeWithPolicy);
@@ -102,6 +114,14 @@ function hookWebSocketSend(win, state) {
     return true;
 }
 
+function isTikTokWebSocket(socket) {
+    try {
+        return isTikTokHost(new URL(String(socket?.url || "")).hostname);
+    } catch (_err) {
+        return false;
+    }
+}
+
 function hookFetchAndBeacon(win, state) {
     const origFetch = win.fetch;
     if (typeof origFetch !== "function") {
@@ -122,9 +142,29 @@ function hookFetchAndBeacon(win, state) {
             const init = args[1];
             const url = extractFetchUrl(win, input);
             const method = extractFetchMethod(win, input, init);
+            const baseUrl = String(win.location?.href || "");
 
             if (isStaticOrMediaUrl(url, method)) {
                 return Reflect.apply(target, thisArg, args);
+            }
+
+            // Match dedicated HTTP receipt/privacy endpoints BEFORE reading or
+            // branching on binary/protobuf bodies (fixes TikTok protobuf POST bypass).
+            const dedicated = matchDedicatedHttpEndpointUrl(
+                url,
+                method,
+                policy,
+                baseUrl,
+            );
+            if (dedicated.matched) {
+                state.increment("httpRequestsBlocked");
+                state.recordBlockedCategory?.(dedicated.category);
+                const useProtobuf =
+                    isProtobufFetchRequest(win, input, init) ||
+                    Boolean(dedicated.preferProtobufResponse);
+                return useProtobuf
+                    ? createSyntheticOkProtobufResponse(win)
+                    : createSyntheticOkJsonResponse(win);
             }
 
             const rawBody = await extractFetchBody(win, input, init);
@@ -135,7 +175,9 @@ function hookFetchAndBeacon(win, state) {
                 if (binRes.blockedAll) {
                     state.increment("httpRequestsBlocked");
                     state.recordBlockedCategory?.(binRes.category);
-                    return createSyntheticOkJsonResponse(win);
+                    return isProtobufFetchRequest(win, input, init)
+                        ? createSyntheticOkProtobufResponse(win)
+                        : createSyntheticOkJsonResponse(win);
                 }
                 if (binRes.changed) {
                     state.increment("httpPayloadsSanitized");
@@ -157,11 +199,17 @@ function hookFetchAndBeacon(win, state) {
                 url,
                 method,
                 policy,
+                baseUrl,
             );
             if (inspected.action === "block") {
                 state.increment("httpRequestsBlocked");
                 state.recordBlockedCategory?.(inspected.category);
-                return createSyntheticOkJsonResponse(win);
+                const useProtobuf =
+                    isProtobufFetchRequest(win, input, init) ||
+                    Boolean(inspected.preferProtobufResponse);
+                return useProtobuf
+                    ? createSyntheticOkProtobufResponse(win)
+                    : createSyntheticOkJsonResponse(win);
             }
             if (inspected.action === "sanitize") {
                 state.increment("httpPayloadsSanitized");
@@ -193,6 +241,18 @@ function hookFetchAndBeacon(win, state) {
                         sanitizeStructuredValue(val, depth, policy);
                     const url = extractFetchUrl(win, args[0]);
                     const data = args[1];
+                    const baseUrl = String(win.location?.href || "");
+                    const dedicated = matchDedicatedHttpEndpointUrl(
+                        url,
+                        "POST",
+                        policy,
+                        baseUrl,
+                    );
+                    if (dedicated.matched) {
+                        state.increment("httpRequestsBlocked");
+                        state.recordBlockedCategory?.(dedicated.category);
+                        return true;
+                    }
                     if (extractBinaryDescriptor(data)) {
                         const binRes = sanitizeBinaryFrame(
                             data,
@@ -218,6 +278,7 @@ function hookFetchAndBeacon(win, state) {
                         url,
                         "POST",
                         policy,
+                        baseUrl,
                     );
                     if (inspected.action === "block") {
                         state.increment("httpRequestsBlocked");
@@ -257,6 +318,7 @@ function hookXmlHttpRequest(win, state) {
     const xhrMeta = new WeakMap();
     const origOpen = proto.open;
     const origSend = proto.send;
+    const origSetRequestHeader = proto.setRequestHeader;
 
     proto.open = new Proxy(origOpen, {
         apply(target, thisArg, args) {
@@ -264,6 +326,7 @@ function hookXmlHttpRequest(win, state) {
                 xhrMeta.set(thisArg, {
                     method: String(args[0] || "GET").toUpperCase(),
                     url: String(args[1] || ""),
+                    isProtobuf: false,
                 });
             } catch (_err) {
                 // Ignore
@@ -271,6 +334,27 @@ function hookXmlHttpRequest(win, state) {
             return Reflect.apply(target, thisArg, args);
         },
     });
+
+    if (typeof origSetRequestHeader === "function") {
+        proto.setRequestHeader = new Proxy(origSetRequestHeader, {
+            apply(target, thisArg, args) {
+                try {
+                    const name = String(args[0] || "").toLowerCase();
+                    const val = String(args[1] || "").toLowerCase();
+                    if (
+                        (name === "content-type" || name === "accept") &&
+                        val.includes("protobuf")
+                    ) {
+                        const meta = xhrMeta.get(thisArg);
+                        if (meta) meta.isProtobuf = true;
+                    }
+                } catch (_err) {
+                    // Ignore
+                }
+                return Reflect.apply(target, thisArg, args);
+            },
+        });
+    }
 
     proto.send = new Proxy(origSend, {
         apply(target, thisArg, args) {
@@ -281,15 +365,46 @@ function hookXmlHttpRequest(win, state) {
             const policy = state.getInterceptionPolicy();
             const sanitizeWithPolicy = (val, depth = 0) =>
                 sanitizeStructuredValue(val, depth, policy);
-            const meta = xhrMeta.get(thisArg) || { method: "POST", url: "" };
+            const meta = xhrMeta.get(thisArg) || {
+                method: "POST",
+                url: "",
+                isProtobuf: false,
+            };
             const body = args[0];
+            const baseUrl = String(win.location?.href || "");
+            const expectProtobuf =
+                meta.isProtobuf ||
+                String(thisArg?.responseType || "").toLowerCase() ===
+                    "arraybuffer";
+
+            // Check dedicated HTTP receipt/privacy endpoints BEFORE binary body parsing.
+            const dedicated = matchDedicatedHttpEndpointUrl(
+                meta.url,
+                meta.method,
+                policy,
+                baseUrl,
+            );
+            if (dedicated.matched) {
+                state.increment("httpRequestsBlocked");
+                state.recordBlockedCategory?.(dedicated.category);
+                completeBlockedXhrSynthetically(
+                    win,
+                    thisArg,
+                    expectProtobuf || Boolean(dedicated.preferProtobufResponse),
+                );
+                return undefined;
+            }
 
             if (extractBinaryDescriptor(body)) {
                 const binRes = sanitizeBinaryFrame(body, sanitizeWithPolicy);
                 if (binRes.blockedAll) {
                     state.increment("httpRequestsBlocked");
                     state.recordBlockedCategory?.(binRes.category);
-                    completeBlockedXhrSynthetically(win, thisArg);
+                    completeBlockedXhrSynthetically(
+                        win,
+                        thisArg,
+                        expectProtobuf,
+                    );
                     return undefined;
                 }
                 if (binRes.changed) {
@@ -305,11 +420,16 @@ function hookXmlHttpRequest(win, state) {
                 meta.url,
                 meta.method,
                 policy,
+                baseUrl,
             );
             if (inspected.action === "block") {
                 state.increment("httpRequestsBlocked");
                 state.recordBlockedCategory?.(inspected.category);
-                completeBlockedXhrSynthetically(win, thisArg);
+                completeBlockedXhrSynthetically(
+                    win,
+                    thisArg,
+                    expectProtobuf || Boolean(inspected.preferProtobufResponse),
+                );
                 return undefined;
             }
             if (inspected.action === "sanitize") {
@@ -404,6 +524,82 @@ function replayFetchWithBody(win, origFetch, thisArg, input, init, nextBody) {
     ]);
 }
 
+function headersIndicateProtobuf(headers) {
+    if (!headers) return false;
+    try {
+        if (typeof headers.get === "function") {
+            const ct = String(headers.get("content-type") || "").toLowerCase();
+            const ac = String(headers.get("accept") || "").toLowerCase();
+            return ct.includes("protobuf") || ac.includes("protobuf");
+        }
+        if (Array.isArray(headers)) {
+            return headers.some(
+                ([k, v]) =>
+                    /^(?:content-type|accept)$/i.test(String(k || "")) &&
+                    String(v || "").toLowerCase().includes("protobuf"),
+            );
+        }
+        if (typeof headers === "object") {
+            for (const [k, v] of Object.entries(headers)) {
+                if (
+                    /^(?:content-type|accept)$/i.test(k) &&
+                    String(v || "").toLowerCase().includes("protobuf")
+                ) {
+                    return true;
+                }
+            }
+        }
+    } catch (_err) {
+        return false;
+    }
+    return false;
+}
+
+function isProtobufFetchRequest(win, input, init) {
+    if (headersIndicateProtobuf(init?.headers)) return true;
+    if (
+        typeof win.Request === "function" &&
+        input instanceof win.Request &&
+        headersIndicateProtobuf(input.headers)
+    ) {
+        return true;
+    }
+    return false;
+}
+
+function createSyntheticOkProtobufResponse(win) {
+    const emptyBytes = new Uint8Array(0);
+    if (typeof win.Response === "function") {
+        return new win.Response(emptyBytes, {
+            status: 200,
+            headers: { "Content-Type": "application/x-protobuf" },
+        });
+    }
+    return {
+        ok: true,
+        status: 200,
+        headers: {
+            get(name) {
+                return String(name || "").toLowerCase() === "content-type"
+                    ? "application/x-protobuf"
+                    : null;
+            },
+        },
+        async arrayBuffer() {
+            return new ArrayBuffer(0);
+        },
+        async bytes() {
+            return new Uint8Array(0);
+        },
+        async text() {
+            return "";
+        },
+        async json() {
+            return {};
+        },
+    };
+}
+
 function createSyntheticOkJsonResponse(win) {
     const payload = JSON.stringify({ data: {}, status: "ok" });
     if (typeof win.Response === "function") {
@@ -424,16 +620,25 @@ function createSyntheticOkJsonResponse(win) {
     };
 }
 
-function completeBlockedXhrSynthetically(win, xhr) {
-    const body = '{"data":{},"status":"ok"}';
+function completeBlockedXhrSynthetically(win, xhr, isProtobuf = false) {
+    const wantsArrayBuffer =
+        String(xhr?.responseType || "").toLowerCase() === "arraybuffer";
+    const body = isProtobuf ? "" : '{"data":{},"status":"ok"}';
+    const responseVal =
+        wantsArrayBuffer || isProtobuf ? new ArrayBuffer(0) : body;
     try {
         Object.defineProperty(xhr, "readyState", { configurable: true, value: 4 });
         Object.defineProperty(xhr, "status", { configurable: true, value: 200 });
-        Object.defineProperty(xhr, "responseText", {
+        if (!wantsArrayBuffer) {
+            Object.defineProperty(xhr, "responseText", {
+                configurable: true,
+                value: body,
+            });
+        }
+        Object.defineProperty(xhr, "response", {
             configurable: true,
-            value: body,
+            value: responseVal,
         });
-        Object.defineProperty(xhr, "response", { configurable: true, value: body });
     } catch (_err) {
         // Ignore read-only properties on synthetic test doubles
     }
