@@ -55,24 +55,26 @@ function hookWebSocketSend(win, state) {
             return Reflect.get(target, prop, receiver);
         },
         apply(target, thisArg, args) {
-            if (!state.shouldBlockSeen() || state.isMessageRequestContext()) {
+            if (!state.shouldInterceptAny()) {
                 return Reflect.apply(target, thisArg, args);
             }
 
+            const policy = state.getInterceptionPolicy();
+            const sanitizeWithPolicy = (val, depth = 0) =>
+                sanitizeStructuredValue(val, depth, policy);
             const data = args[0];
 
             // 1. Binary WebSocket frame (MQTT v3.1.1 PUBLISH, compact framed batch, or UTF-8 JSON)
             if (extractBinaryDescriptor(data)) {
-                const binRes = sanitizeBinaryFrame(
-                    data,
-                    sanitizeStructuredValue,
-                );
+                const binRes = sanitizeBinaryFrame(data, sanitizeWithPolicy);
                 if (binRes.blockedAll) {
                     state.increment("wsFramesBlocked");
+                    state.recordBlockedCategory?.(binRes.category);
                     return undefined;
                 }
                 if (binRes.changed) {
                     state.increment("wsFramesSanitized");
+                    state.recordBlockedCategory?.(binRes.category);
                     return Reflect.apply(target, thisArg, [binRes.value]);
                 }
                 return Reflect.apply(target, thisArg, args);
@@ -80,13 +82,15 @@ function hookWebSocketSend(win, state) {
 
             // 2. Text WebSocket frame
             if (typeof data === "string") {
-                const strRes = sanitizeStructuredValue(data, 0);
+                const strRes = sanitizeWithPolicy(data, 0);
                 if (strRes.blockedAll) {
                     state.increment("wsFramesBlocked");
+                    state.recordBlockedCategory?.(strRes.category);
                     return undefined;
                 }
                 if (strRes.changed && typeof strRes.value === "string") {
                     state.increment("wsFramesSanitized");
+                    state.recordBlockedCategory?.(strRes.category);
                     return Reflect.apply(target, thisArg, [strRes.value]);
                 }
             }
@@ -106,9 +110,13 @@ function hookFetchAndBeacon(win, state) {
 
     win.fetch = new Proxy(origFetch, {
         async apply(target, thisArg, args) {
-            if (!state.shouldBlockSeen() || state.isMessageRequestContext()) {
+            if (!state.shouldInterceptAny()) {
                 return Reflect.apply(target, thisArg, args);
             }
+
+            const policy = state.getInterceptionPolicy();
+            const sanitizeWithPolicy = (val, depth = 0) =>
+                sanitizeStructuredValue(val, depth, policy);
 
             const input = args[0];
             const init = args[1];
@@ -123,16 +131,15 @@ function hookFetchAndBeacon(win, state) {
 
             // Binary fetch body
             if (extractBinaryDescriptor(rawBody)) {
-                const binRes = sanitizeBinaryFrame(
-                    rawBody,
-                    sanitizeStructuredValue,
-                );
+                const binRes = sanitizeBinaryFrame(rawBody, sanitizeWithPolicy);
                 if (binRes.blockedAll) {
                     state.increment("httpRequestsBlocked");
+                    state.recordBlockedCategory?.(binRes.category);
                     return createSyntheticOkJsonResponse(win);
                 }
                 if (binRes.changed) {
                     state.increment("httpPayloadsSanitized");
+                    state.recordBlockedCategory?.(binRes.category);
                     return replayFetchWithBody(
                         win,
                         target,
@@ -145,13 +152,20 @@ function hookFetchAndBeacon(win, state) {
                 return Reflect.apply(target, thisArg, args);
             }
 
-            const inspected = inspectAndSanitizeHttpPayload(rawBody, url, method);
+            const inspected = inspectAndSanitizeHttpPayload(
+                rawBody,
+                url,
+                method,
+                policy,
+            );
             if (inspected.action === "block") {
                 state.increment("httpRequestsBlocked");
+                state.recordBlockedCategory?.(inspected.category);
                 return createSyntheticOkJsonResponse(win);
             }
             if (inspected.action === "sanitize") {
                 state.increment("httpPayloadsSanitized");
+                state.recordBlockedCategory?.(inspected.category);
                 return replayFetchWithBody(
                     win,
                     target,
@@ -171,22 +185,27 @@ function hookFetchAndBeacon(win, state) {
         try {
             win.navigator.sendBeacon = new Proxy(origBeacon, {
                 apply(target, thisArg, args) {
-                    if (!state.shouldBlockSeen() || state.isMessageRequestContext()) {
+                    if (!state.shouldInterceptAny()) {
                         return Reflect.apply(target, thisArg, args);
                     }
+                    const policy = state.getInterceptionPolicy();
+                    const sanitizeWithPolicy = (val, depth = 0) =>
+                        sanitizeStructuredValue(val, depth, policy);
                     const url = extractFetchUrl(win, args[0]);
                     const data = args[1];
                     if (extractBinaryDescriptor(data)) {
                         const binRes = sanitizeBinaryFrame(
                             data,
-                            sanitizeStructuredValue,
+                            sanitizeWithPolicy,
                         );
                         if (binRes.blockedAll) {
                             state.increment("httpRequestsBlocked");
+                            state.recordBlockedCategory?.(binRes.category);
                             return true;
                         }
                         if (binRes.changed) {
                             state.increment("httpPayloadsSanitized");
+                            state.recordBlockedCategory?.(binRes.category);
                             return Reflect.apply(target, thisArg, [
                                 args[0],
                                 binRes.value,
@@ -198,13 +217,16 @@ function hookFetchAndBeacon(win, state) {
                         data,
                         url,
                         "POST",
+                        policy,
                     );
                     if (inspected.action === "block") {
                         state.increment("httpRequestsBlocked");
+                        state.recordBlockedCategory?.(inspected.category);
                         return true;
                     }
                     if (inspected.action === "sanitize") {
                         state.increment("httpPayloadsSanitized");
+                        state.recordBlockedCategory?.(inspected.category);
                         return Reflect.apply(target, thisArg, [
                             args[0],
                             inspected.body,
@@ -252,25 +274,27 @@ function hookXmlHttpRequest(win, state) {
 
     proto.send = new Proxy(origSend, {
         apply(target, thisArg, args) {
-            if (!state.shouldBlockSeen() || state.isMessageRequestContext()) {
+            if (!state.shouldInterceptAny()) {
                 return Reflect.apply(target, thisArg, args);
             }
 
+            const policy = state.getInterceptionPolicy();
+            const sanitizeWithPolicy = (val, depth = 0) =>
+                sanitizeStructuredValue(val, depth, policy);
             const meta = xhrMeta.get(thisArg) || { method: "POST", url: "" };
             const body = args[0];
 
             if (extractBinaryDescriptor(body)) {
-                const binRes = sanitizeBinaryFrame(
-                    body,
-                    sanitizeStructuredValue,
-                );
+                const binRes = sanitizeBinaryFrame(body, sanitizeWithPolicy);
                 if (binRes.blockedAll) {
                     state.increment("httpRequestsBlocked");
+                    state.recordBlockedCategory?.(binRes.category);
                     completeBlockedXhrSynthetically(win, thisArg);
                     return undefined;
                 }
                 if (binRes.changed) {
                     state.increment("httpPayloadsSanitized");
+                    state.recordBlockedCategory?.(binRes.category);
                     return Reflect.apply(target, thisArg, [binRes.value]);
                 }
                 return Reflect.apply(target, thisArg, args);
@@ -280,14 +304,17 @@ function hookXmlHttpRequest(win, state) {
                 body,
                 meta.url,
                 meta.method,
+                policy,
             );
             if (inspected.action === "block") {
                 state.increment("httpRequestsBlocked");
+                state.recordBlockedCategory?.(inspected.category);
                 completeBlockedXhrSynthetically(win, thisArg);
                 return undefined;
             }
             if (inspected.action === "sanitize") {
                 state.increment("httpPayloadsSanitized");
+                state.recordBlockedCategory?.(inspected.category);
                 return Reflect.apply(target, thisArg, [inspected.body]);
             }
 

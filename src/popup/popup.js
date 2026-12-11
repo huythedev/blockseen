@@ -1,11 +1,10 @@
 /**
  * Extension Popup UI Controller.
  *
- * Displays honest verification state (`Disabled`, `Active — Unverified`,
- * `Verified for tested configuration`, `Reload required`, or `Unsupported`),
- * plain-language ON/OFF option explanations, EN/VI localization, light/dark
- * theme switching, and local redacted diagnostics without ever touching
- * private message contents.
+ * Displays honest verification state, plain-language ON/OFF option
+ * explanations for all privacy shields (Seen, Stories/Reels/Profiles,
+ * Typing, Online status), EN/VI localization, light/dark theme switching,
+ * and local redacted diagnostics without ever touching private message contents.
  */
 
 import {
@@ -61,16 +60,24 @@ const COPY = {
         langSwitchLabel: "Chuyển sang tiếng Việt",
         themeToLight: "Switch to light mode",
         themeToDark: "Switch to dark mode",
-        checkingTitle: "Checking tab status…",
-        checkingDetail: "Inspecting active tab hooks and configuration.",
         errTitle: "Unable to read extension state",
         errDetail: "Try closing and reopening the popup.",
-        labelHideSeen: 'Hide "Seen" status',
+        shieldsGroupTitle: "Privacy shields",
         stateOn: "ON:",
         stateOff: "OFF:",
+        labelHideSeen: 'Hide "Seen" in chats',
         hintHideSeenOn: "Others won't see when you read their messages (regular & encrypted chats).",
-        hintHideSeenOff: "Messenger works normally and tells others when you read messages.",
-        subControlsTitle: "Additional options",
+        hintHideSeenOff: "Read receipts are sent normally when you open messages.",
+        labelBlockStoryView: "Anonymous Stories, Reels & Profiles",
+        hintStoryOn: "Watch Stories, Reels & profiles without appearing in viewer lists.",
+        hintStoryOff: "Your views on Stories, Reels & profiles are recorded normally.",
+        labelBlockTyping: "Hide typing indicator",
+        hintTypingOn: 'Others won\'t see "is typing…" while you write a message.',
+        hintTypingOff: 'Others can see "is typing…" normally while you type.',
+        labelBlockOnlineStatus: "Hide online status",
+        hintOnlineOn: "Suppresses outgoing active/online presence pings.",
+        hintOnlineOff: "Your active/online status is reported normally.",
+        subControlsTitle: "Messenger options",
         subControlsPaused: "Paused",
         labelFocusGuard: "Hide active window focus",
         tagRecommended: "Recommended",
@@ -82,21 +89,15 @@ const COPY = {
         hintPreserveUnreadOn: "Keeps the blue unread dot & bold text on your own screen after reading.",
         hintPreserveUnreadOff: 'Clears the unread dot on your screen as usual. Others still don\'t see "Seen".',
         noticeTitle: "Good to know",
-        noticeItem1: "Reload Messenger tabs that were open before install.",
+        noticeItem1: "Reload tabs that were open before installing BlockSeen.",
         noticeItem2: 'Leave or close an open unread chat before turning Hide "Seen" off.',
         noticeItem3: "Replying or reacting in a chat may still mark it Seen.",
-        comingSoonBadge: "Coming soon",
-        comingSoonSub: "Upcoming features & platforms",
-        soonStory: "Stories & Reels",
-        soonTyping: "Typing",
-        soonOnline: "Online status",
-        soonProfile: "Profile views",
         diagSummary: "Local Diagnostics (Redacted)",
         diagModulesTitle: "Observed / Hooked Modules",
         diagEmptyModules: "None observed on this tab yet",
         diagRefresh: "Refresh",
         diagReset: "Reset Counters",
-        diagSuppressed: (n) => `${n} receipt op${n === 1 ? "" : "s"} suppressed`,
+        diagSuppressed: (n) => `${n} signal${n === 1 ? "" : "s"} blocked`,
         modHooked: "Hooked",
         modPreserved: "Preserved native",
         modObserved: "Observed",
@@ -105,11 +106,14 @@ const COPY = {
             ["directReadReceiptExportsBlocked", "Direct receipt exports blocked"],
             ["mawProxyReadSuppressed", "MAW E2EE proxy reads suppressed"],
             ["mawReadFlagsSanitized", "MAW receipt flags sanitized"],
-            ["bridgeMessagesBlocked", "Worker/Port receipt calls dropped"],
+            ["storyViewsBlocked", "Story / Reel / Profile views blocked"],
+            ["typingIndicatorsBlocked", "Typing indicators blocked"],
+            ["onlineStatusBlocked", "Online status pings blocked"],
+            ["bridgeMessagesBlocked", "Worker/Port calls dropped"],
             ["bridgeMessagesSanitized", "Worker/Port mixed batches sanitized"],
-            ["wsFramesBlocked", "WebSocket receipt frames dropped"],
+            ["wsFramesBlocked", "WebSocket frames dropped"],
             ["wsFramesSanitized", "WebSocket mixed batches re-framed"],
-            ["httpRequestsBlocked", "HTTP/GraphQL receipt writes blocked"],
+            ["httpRequestsBlocked", "HTTP/GraphQL writes blocked"],
             ["httpPayloadsSanitized", "HTTP/GraphQL batches sanitized"],
             ["localUnreadCallbacksSuppressed", "Local unread callbacks held"],
             ["focusChecksSpoofed", "Focus checks spoofed (hasFocus)"],
@@ -122,16 +126,24 @@ const COPY = {
         langSwitchLabel: "Switch to English",
         themeToLight: "Chuyển sang giao diện sáng",
         themeToDark: "Chuyển sang giao diện tối",
-        checkingTitle: "Đang kiểm tra trạng thái tab…",
-        checkingDetail: "Đang kiểm tra cấu hình và các lớp bảo vệ trên tab này.",
         errTitle: "Không thể đọc trạng thái tiện ích",
         errDetail: "Hãy thử đóng và mở lại popup.",
-        labelHideSeen: 'Ẩn trạng thái "Đã xem"',
+        shieldsGroupTitle: "Lớp bảo vệ quyền riêng tư",
         stateOn: "Đang bật:",
         stateOff: "Đang tắt:",
+        labelHideSeen: 'Ẩn "Đã xem" trong tin nhắn',
         hintHideSeenOn: "Người khác sẽ không biết bạn đã đọc tin nhắn (cả chat thường & mã hóa).",
-        hintHideSeenOff: "Messenger hoạt động bình thường, người gửi sẽ thấy bạn đã xem.",
-        subControlsTitle: "Tùy chọn bổ sung",
+        hintHideSeenOff: "Trạng thái Đã xem sẽ được gửi đi như bình thường.",
+        labelBlockStoryView: "Xem Story, Reels & Trang cá nhân ẩn danh",
+        hintStoryOn: "Xem Story, Reels & trang cá nhân mà không hiện tên trong danh sách đã xem.",
+        hintStoryOff: "Lượt xem Story, Reels & trang cá nhân được ghi nhận như bình thường.",
+        labelBlockTyping: "Ẩn trạng thái đang gõ",
+        hintTypingOn: 'Người khác sẽ không thấy "đang nhập…" khi bạn soạn tin nhắn.',
+        hintTypingOff: 'Người khác vẫn thấy "đang nhập…" như bình thường.',
+        labelBlockOnlineStatus: "Ẩn trạng thái Online",
+        hintOnlineOn: "Chặn gửi tín hiệu đang hoạt động / Online ra ngoài.",
+        hintOnlineOff: "Trạng thái Online của bạn hiển thị như bình thường.",
+        subControlsTitle: "Tùy chọn riêng Messenger",
         subControlsPaused: "Tạm dừng",
         labelFocusGuard: "Ẩn trạng thái đang xem cửa sổ",
         tagRecommended: "Khuyên dùng",
@@ -143,15 +155,9 @@ const COPY = {
         hintPreserveUnreadOn: "Giữ nguyên chấm xanh & chữ đậm trên máy bạn sau khi mở đọc.",
         hintPreserveUnreadOff: 'Xóa chấm chưa đọc trên máy bạn như bình thường. Người gửi vẫn không thấy "Đã xem".',
         noticeTitle: "Lưu ý nhanh",
-        noticeItem1: "Tải lại các tab Messenger đã mở sẵn trước khi cài tiện ích.",
+        noticeItem1: "Tải lại các tab đã mở sẵn trước khi cài BlockSeen.",
         noticeItem2: 'Đóng hoặc thoát đoạn chat chưa đọc trước khi tắt Ẩn "Đã xem".',
         noticeItem3: "Trả lời hoặc thả cảm xúc trong chat vẫn có thể báo Đã xem.",
-        comingSoonBadge: "Sắp ra mắt",
-        comingSoonSub: "Tính năng & nền tảng sắp hỗ trợ",
-        soonStory: "Story & Reels",
-        soonTyping: "Đang gõ",
-        soonOnline: "Trạng thái Online",
-        soonProfile: "Lượt xem trang cá nhân",
         diagSummary: "Chẩn đoán cục bộ (đã ẩn danh)",
         diagModulesTitle: "Module đã phát hiện / gắn hook",
         diagEmptyModules: "Chưa ghi nhận trên tab này",
@@ -166,11 +172,14 @@ const COPY = {
             ["directReadReceiptExportsBlocked", "Chặn hàm gửi Đã xem trực tiếp"],
             ["mawProxyReadSuppressed", "Chặn Đã xem trên MAW E2EE proxy"],
             ["mawReadFlagsSanitized", "Lọc cờ Đã xem trong MAW"],
-            ["bridgeMessagesBlocked", "Chặn lệnh Đã xem qua Worker/Port"],
+            ["storyViewsBlocked", "Chặn lượt xem Story / Reels / Profile"],
+            ["typingIndicatorsBlocked", "Chặn trạng thái đang gõ"],
+            ["onlineStatusBlocked", "Chặn tín hiệu Online / hoạt động"],
+            ["bridgeMessagesBlocked", "Chặn lệnh qua Worker/Port"],
             ["bridgeMessagesSanitized", "Lọc gói hỗn hợp Worker/Port"],
-            ["wsFramesBlocked", "Chặn khung WebSocket Đã xem"],
+            ["wsFramesBlocked", "Chặn khung WebSocket"],
             ["wsFramesSanitized", "Lọc & đóng khung lại WebSocket"],
-            ["httpRequestsBlocked", "Chặn yêu cầu HTTP/GraphQL Đã xem"],
+            ["httpRequestsBlocked", "Chặn yêu cầu HTTP/GraphQL"],
             ["httpPayloadsSanitized", "Lọc gói hỗn hợp HTTP/GraphQL"],
             ["localUnreadCallbacksSuppressed", "Giữ lại callback chấm chưa đọc"],
             ["focusChecksSpoofed", "Giả lập kiểm tra focus (hasFocus)"],
@@ -184,11 +193,11 @@ const COPY = {
 const VI_STATUS_MAP = {
     DISABLED: {
         title: "Đang tắt",
-        detail: 'Ẩn "Đã xem" đang tắt. Messenger sẽ gửi trạng thái đã đọc như bình thường.',
+        detail: "Tất cả các lớp bảo vệ đều đang tắt. Trang web hoạt động như bình thường.",
     },
     UNSUPPORTED: {
         title: "Không hỗ trợ trên tab này",
-        detail: "BlockSeen chỉ hoạt động trên messenger.com và tin nhắn facebook.com bản máy tính.",
+        detail: "BlockSeen hoạt động trên messenger.com, facebook.com, instagram.com và tiktok.com.",
     },
     NEEDS_RELOAD: {
         title: "Cần tải lại tab",
@@ -196,7 +205,7 @@ const VI_STATUS_MAP = {
     },
     DEGRADED: {
         title: "Lỗi gắn lớp bảo vệ",
-        detail: "Một hoặc nhiều lớp chặn không gắn được trên trang này. Đừng cho rằng trạng thái Đã xem đang được ẩn.",
+        detail: "Một hoặc nhiều lớp chặn không gắn được trên trang này. Hãy tải lại tab.",
     },
     UNVERIFIED_LOADER_NOT_SEEN: {
         title: "Đang chạy — Chưa xác minh",
@@ -204,11 +213,11 @@ const VI_STATUS_MAP = {
     },
     VERIFIED_FOR_CONFIG: {
         title: "Đang bảo vệ (đã xác minh)",
-        detail: "Trạng thái Đã xem đang được chặn gửi đi trên trang nhắn tin này.",
+        detail: "Các lớp bảo vệ quyền riêng tư đã được kích hoạt trên trang này.",
     },
     ACTIVE_UNVERIFIED: {
-        title: "Đang chạy — Bản chưa xác minh",
-        detail: "Các lớp chặn đã gắn trên trang nhắn tin này.",
+        title: "Đang hoạt động",
+        detail: "Các lớp chặn mạng & Worker đã được gắn trên trang này.",
     },
 };
 
@@ -270,13 +279,24 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
     const btnTheme = doc.getElementById("btnTheme");
 
     const inputHideSeen = doc.getElementById("toggleHideSeen");
+    const inputBlockStoryView = doc.getElementById("toggleBlockStoryView");
+    const inputBlockTyping = doc.getElementById("toggleBlockTyping");
+    const inputBlockOnlineStatus = doc.getElementById("toggleBlockOnlineStatus");
     const inputFocusGuard = doc.getElementById("toggleFocusGuard");
     const inputPreserveUnread = doc.getElementById("togglePreserveUnread");
     const elSubGroup = doc.getElementById("subControlsGroup");
     const elSubPaused = doc.getElementById("subControlsPaused");
 
+    const elShieldsGroupTitle = doc.getElementById("shieldsGroupTitle");
     const elLabelHideSeen = doc.getElementById("labelHideSeen");
     const elHintHideSeen = doc.getElementById("hintHideSeen");
+    const elLabelBlockStoryView = doc.getElementById("labelBlockStoryView");
+    const elHintBlockStoryView = doc.getElementById("hintBlockStoryView");
+    const elLabelBlockTyping = doc.getElementById("labelBlockTyping");
+    const elHintBlockTyping = doc.getElementById("hintBlockTyping");
+    const elLabelBlockOnlineStatus = doc.getElementById("labelBlockOnlineStatus");
+    const elHintBlockOnlineStatus = doc.getElementById("hintBlockOnlineStatus");
+
     const elSubTitle = doc.getElementById("subControlsTitle");
     const elLabelFocusGuard = doc.getElementById("labelFocusGuard");
     const elTagRecommended = doc.getElementById("tagRecommended");
@@ -289,12 +309,6 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
     const elNotice1 = doc.getElementById("noticeItem1");
     const elNotice2 = doc.getElementById("noticeItem2");
     const elNotice3 = doc.getElementById("noticeItem3");
-    const elComingSoonBadge = doc.getElementById("comingSoonBadge");
-    const elComingSoonSub = doc.getElementById("comingSoonSub");
-    const elSoonStory = doc.getElementById("soonStory");
-    const elSoonTyping = doc.getElementById("soonTyping");
-    const elSoonOnline = doc.getElementById("soonOnline");
-    const elSoonProfile = doc.getElementById("soonProfile");
 
     const elDiagSummary = doc.getElementById("diagSummaryLabel");
     const elDiagModulesTitle = doc.getElementById("diagModulesTitle");
@@ -360,13 +374,28 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
 
     function updateControlHints() {
         const t = COPY[lang];
-        const hideOn = currentSettings.hideSeen;
         renderHint(
             elHintHideSeen,
-            hideOn,
-            hideOn ? t.hintHideSeenOn : t.hintHideSeenOff,
+            currentSettings.hideSeen,
+            currentSettings.hideSeen ? t.hintHideSeenOn : t.hintHideSeenOff,
         );
-        if (!hideOn) {
+        renderHint(
+            elHintBlockStoryView,
+            currentSettings.blockStoryView,
+            currentSettings.blockStoryView ? t.hintStoryOn : t.hintStoryOff,
+        );
+        renderHint(
+            elHintBlockTyping,
+            currentSettings.blockTyping,
+            currentSettings.blockTyping ? t.hintTypingOn : t.hintTypingOff,
+        );
+        renderHint(
+            elHintBlockOnlineStatus,
+            currentSettings.blockOnlineStatus,
+            currentSettings.blockOnlineStatus ? t.hintOnlineOn : t.hintOnlineOff,
+        );
+
+        if (!currentSettings.hideSeen) {
             renderHint(elHintFocusGuard, false, t.hintPaused, true);
             renderHint(elHintPreserveUnread, false, t.hintPaused, true);
         } else {
@@ -397,7 +426,11 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
             btnLang.setAttribute?.("aria-label", t.langSwitchLabel);
             btnLang.setAttribute?.("title", t.langSwitchLabel);
         }
+        if (elShieldsGroupTitle) elShieldsGroupTitle.textContent = t.shieldsGroupTitle;
         if (elLabelHideSeen) elLabelHideSeen.textContent = t.labelHideSeen;
+        if (elLabelBlockStoryView) elLabelBlockStoryView.textContent = t.labelBlockStoryView;
+        if (elLabelBlockTyping) elLabelBlockTyping.textContent = t.labelBlockTyping;
+        if (elLabelBlockOnlineStatus) elLabelBlockOnlineStatus.textContent = t.labelBlockOnlineStatus;
         if (elSubTitle) elSubTitle.textContent = t.subControlsTitle;
         if (elSubPaused) elSubPaused.textContent = t.subControlsPaused;
         if (elLabelFocusGuard) elLabelFocusGuard.textContent = t.labelFocusGuard;
@@ -408,12 +441,6 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
         if (elNotice1) elNotice1.textContent = t.noticeItem1;
         if (elNotice2) elNotice2.textContent = t.noticeItem2;
         if (elNotice3) elNotice3.textContent = t.noticeItem3;
-        if (elComingSoonBadge) elComingSoonBadge.textContent = t.comingSoonBadge;
-        if (elComingSoonSub) elComingSoonSub.textContent = t.comingSoonSub;
-        if (elSoonStory) elSoonStory.textContent = t.soonStory;
-        if (elSoonTyping) elSoonTyping.textContent = t.soonTyping;
-        if (elSoonOnline) elSoonOnline.textContent = t.soonOnline;
-        if (elSoonProfile) elSoonProfile.textContent = t.soonProfile;
         if (elDiagSummary) elDiagSummary.textContent = t.diagSummary;
         if (elDiagModulesTitle) elDiagModulesTitle.textContent = t.diagModulesTitle;
         if (btnRefresh) btnRefresh.textContent = t.diagRefresh;
@@ -429,6 +456,9 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
     function applySettingsToControls(settings) {
         currentSettings = normalizeSettings(settings);
         inputHideSeen.checked = currentSettings.hideSeen;
+        if (inputBlockStoryView) inputBlockStoryView.checked = currentSettings.blockStoryView;
+        if (inputBlockTyping) inputBlockTyping.checked = currentSettings.blockTyping;
+        if (inputBlockOnlineStatus) inputBlockOnlineStatus.checked = currentSettings.blockOnlineStatus;
         inputFocusGuard.checked = currentSettings.focusGuard;
         inputPreserveUnread.checked = currentSettings.preserveLocalUnread;
 
@@ -515,7 +545,7 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
         const counters = diag.counters || {};
         const hooks = diag.hooks || {};
 
-        const suppressedReceiptsTotal =
+        const suppressedTotal =
             (counters.preEnqueueTask21Suppressed || 0) +
             (counters.directReadReceiptExportsBlocked || 0) +
             (counters.mawProxyReadSuppressed || 0) +
@@ -527,7 +557,7 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
             (counters.httpRequestsBlocked || 0) +
             (counters.httpPayloadsSanitized || 0);
 
-        elDiagTotal.textContent = t.diagSuppressed(suppressedReceiptsTotal);
+        elDiagTotal.textContent = t.diagSuppressed(suppressedTotal);
 
         elHookGrid.replaceChildren();
         for (const [key, label] of HOOK_LABELS) {
@@ -595,6 +625,18 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
 
     inputHideSeen.addEventListener("change", () => {
         saveSettings({ hideSeen: inputHideSeen.checked });
+    });
+
+    inputBlockStoryView?.addEventListener("change", () => {
+        saveSettings({ blockStoryView: inputBlockStoryView.checked });
+    });
+
+    inputBlockTyping?.addEventListener("change", () => {
+        saveSettings({ blockTyping: inputBlockTyping.checked });
+    });
+
+    inputBlockOnlineStatus?.addEventListener("change", () => {
+        saveSettings({ blockOnlineStatus: inputBlockOnlineStatus.checked });
     });
 
     inputFocusGuard.addEventListener("change", () => {

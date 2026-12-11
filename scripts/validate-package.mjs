@@ -19,12 +19,16 @@ const EXPECTED_HOST_PERMISSIONS = [
     "https://www.facebook.com/*",
     "https://web.facebook.com/*",
     "https://www.fbsbx.com/*",
+    "https://*.instagram.com/*",
+    "https://*.tiktok.com/*",
 ];
 const EXPECTED_CONTENT_MATCHES = [
     "https://*.messenger.com/*",
     "https://www.facebook.com/*",
     "https://web.facebook.com/*",
     "https://www.fbsbx.com/*",
+    "https://*.instagram.com/*",
+    "https://*.tiktok.com/*",
 ];
 
 function collectDistFiles(dir) {

@@ -22,9 +22,11 @@ import {
     sanitizeDiagnosticsSnapshot,
 } from "../shared/settings.js";
 import {
+    isInstagramHost,
     isMawProxyLocation,
     isMessengerHost,
     isSupportedFacebookHost,
+    isTikTokHost,
 } from "../shared/surface.js";
 
 export function startIsolatedBridge(win = window, chromeApi = globalThis.chrome) {
@@ -34,7 +36,9 @@ export function startIsolatedBridge(win = window, chromeApi = globalThis.chrome)
     const isSupportedFrame =
         isMessengerHost(host) ||
         isSupportedFacebookHost(host) ||
-        isMawProxyLocation(win.location);
+        isMawProxyLocation(win.location) ||
+        isInstagramHost(host) ||
+        isTikTokHost(host);
 
     if (!isSupportedFrame) return null;
     if (win.__BLOCKSEEN_ISOLATED_ACTIVE__) return null;

@@ -25,6 +25,8 @@ const ALLOWED_SURFACES = new Set([
     "messenger",
     "facebook",
     "maw_proxy",
+    "instagram",
+    "tiktok",
     "facebook_non_messaging",
     "unsupported",
 ]);
@@ -36,6 +38,18 @@ export function normalizeSettings(input) {
             typeof src.hideSeen === "boolean"
                 ? src.hideSeen
                 : DEFAULT_SETTINGS.hideSeen,
+        blockStoryView:
+            typeof src.blockStoryView === "boolean"
+                ? src.blockStoryView
+                : DEFAULT_SETTINGS.blockStoryView,
+        blockTyping:
+            typeof src.blockTyping === "boolean"
+                ? src.blockTyping
+                : DEFAULT_SETTINGS.blockTyping,
+        blockOnlineStatus:
+            typeof src.blockOnlineStatus === "boolean"
+                ? src.blockOnlineStatus
+                : DEFAULT_SETTINGS.blockOnlineStatus,
         focusGuard:
             typeof src.focusGuard === "boolean"
                 ? src.focusGuard
@@ -45,6 +59,13 @@ export function normalizeSettings(input) {
                 ? src.preserveLocalUnread
                 : DEFAULT_SETTINGS.preserveLocalUnread,
     };
+}
+
+export function hasAnyProtectionEnabled(settings) {
+    const s = normalizeSettings(settings);
+    return Boolean(
+        s.hideSeen || s.blockStoryView || s.blockTyping || s.blockOnlineStatus,
+    );
 }
 
 export function createEmptyCounters() {
@@ -205,12 +226,12 @@ export function deriveHonestStatus({
     buildVerification,
 }) {
     const normalized = normalizeSettings(settings);
-    if (!normalized.hideSeen) {
+    if (!hasAnyProtectionEnabled(normalized)) {
         return {
             code: "DISABLED",
             badgeText: "OFF",
             title: "Disabled",
-            detail: "Hide Seen is turned off. Messenger will send read receipts normally.",
+            detail: "All BlockSeen privacy shields are turned off. Sites behave normally.",
             tone: "neutral",
         };
     }
@@ -221,7 +242,7 @@ export function deriveHonestStatus({
             code: "UNSUPPORTED",
             badgeText: "",
             title: "Unsupported on this tab",
-            detail: `${label}. BlockSeen only operates on messenger.com, desktop facebook.com messaging, and encrypted MAW proxy frames.`,
+            detail: `${label}. BlockSeen operates on messenger.com, desktop facebook.com, instagram.com, and tiktok.com.`,
             tone: "muted",
         };
     }
@@ -232,28 +253,35 @@ export function deriveHonestStatus({
             code: "NEEDS_RELOAD",
             badgeText: "RLD",
             title: "Reload tab required",
-            detail: "This tab was open before BlockSeen initialized. Reload the tab once so document_start hooks can attach before Messenger boots.",
+            detail: "This tab was open before BlockSeen initialized. Reload the tab once so document_start hooks can attach before the site boots.",
             tone: "warning",
         };
     }
 
-    const coreHooksHealthy =
-        diag.hooks.moduleLoaderHooked &&
-        diag.hooks.messagePortBridgeHooked &&
-        diag.hooks.webSocketHooked &&
-        diag.hooks.fetchHooked;
+    const isMetaMessagingSurface =
+        tabSurface.id === "messenger" ||
+        tabSurface.id === "facebook" ||
+        tabSurface.id === "maw_proxy";
+
+    const coreHooksHealthy = isMetaMessagingSurface
+        ? diag.hooks.moduleLoaderHooked &&
+          diag.hooks.messagePortBridgeHooked &&
+          diag.hooks.webSocketHooked &&
+          diag.hooks.fetchHooked
+        : diag.hooks.webSocketHooked && diag.hooks.fetchHooked;
 
     if (!coreHooksHealthy) {
         return {
             code: "DEGRADED",
             badgeText: "ERR",
             title: "Unsupported / Hook mismatch",
-            detail: "One or more required MAIN-world interception hooks did not attach. Do not assume Seen receipts are suppressed.",
+            detail: "One or more required MAIN-world interception hooks did not attach. Do not assume privacy signals are suppressed.",
             tone: "danger",
         };
     }
 
     if (
+        isMetaMessagingSurface &&
         diag.topSurface?.readyState === "complete" &&
         !diag.hooks.moduleDefinitionsObserved
     ) {

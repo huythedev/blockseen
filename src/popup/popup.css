@@ -153,6 +153,7 @@ body {
 .primary-row:hover { border-color: var(--line-strong); }
 .primary-row .control-label { font-size: 13.5px; }
 
+.shield-group,
 .sub-controls {
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -168,13 +169,19 @@ body {
   font-size: 11px; font-weight: 600; color: var(--muted);
   text-transform: uppercase; letter-spacing: 0.04em;
 }
+.platform-strip {
+  font-size: 10.5px; font-weight: 600; text-transform: none; letter-spacing: 0;
+  color: var(--accent);
+}
 .paused-badge {
   font-size: 10.5px; font-weight: 600; text-transform: none; letter-spacing: 0;
   padding: 1px 7px; border-radius: 999px;
   background: var(--neutral-soft); color: var(--muted);
 }
 
+.shield-group .control-row,
 .sub-controls .control-row { border-bottom: 1px solid var(--line); }
+.shield-group .control-row:last-child,
 .sub-controls .control-row:last-child { border-bottom: 0; }
 .sub-controls.is-paused { opacity: 0.56; }
 .control-row.disabled-subrow { cursor: not-allowed; }

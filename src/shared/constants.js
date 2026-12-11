@@ -7,7 +7,7 @@
  * are executed and recorded against the exact packaged build checksum.
  */
 
-export const EXTENSION_VERSION = "0.1.1";
+export const EXTENSION_VERSION = "0.2.0";
 export const DIAGNOSTIC_SCHEMA_VERSION = 1;
 
 export const BUILD_VERIFICATION = Object.freeze({
@@ -51,6 +51,9 @@ export const RUNTIME_MESSAGE_TYPES = Object.freeze({
 
 export const DEFAULT_SETTINGS = Object.freeze({
     hideSeen: true,
+    blockStoryView: false,
+    blockTyping: false,
+    blockOnlineStatus: false,
     focusGuard: true,
     preserveLocalUnread: false,
 });
@@ -67,6 +70,9 @@ export const COUNTER_KEYS = Object.freeze([
     "wsFramesSanitized",
     "httpRequestsBlocked",
     "httpPayloadsSanitized",
+    "storyViewsBlocked",
+    "typingIndicatorsBlocked",
+    "onlineStatusBlocked",
     "focusChecksSpoofed",
     "focusEventsSuppressed",
     "unsafeBlocksSkipped",

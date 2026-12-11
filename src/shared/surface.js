@@ -25,6 +25,16 @@ export function isSupportedFacebookHost(hostname) {
     return SUPPORTED_FACEBOOK_HOSTS.has(host);
 }
 
+export function isInstagramHost(hostname) {
+    const host = String(hostname || "").toLowerCase();
+    return host === "instagram.com" || host.endsWith(".instagram.com");
+}
+
+export function isTikTokHost(hostname) {
+    const host = String(hostname || "").toLowerCase();
+    return host === "tiktok.com" || host.endsWith(".tiktok.com");
+}
+
 export function isUnsupportedMobileFacebookHost(hostname) {
     const host = String(hostname || "").toLowerCase();
     return (
@@ -201,29 +211,67 @@ export function classifySurface(locationLike, doc = null) {
         };
     }
 
+    if (isInstagramHost(host)) {
+        const pathname = String(locationLike.pathname || "").toLowerCase();
+        return {
+            id: "instagram",
+            supported: true,
+            isE2eeRoute: false,
+            isMessageRequests: pathname.startsWith("/direct/requests"),
+            label: pathname.startsWith("/direct/")
+                ? "Instagram Direct"
+                : pathname.startsWith("/stories/")
+                  ? "Instagram Stories"
+                  : pathname.startsWith("/reels/") || pathname.startsWith("/reel/")
+                    ? "Instagram Reels"
+                    : "Instagram",
+        };
+    }
+
+    if (isTikTokHost(host)) {
+        const pathname = String(locationLike.pathname || "").toLowerCase();
+        return {
+            id: "tiktok",
+            supported: true,
+            isE2eeRoute: false,
+            isMessageRequests: false,
+            label: pathname.startsWith("/messages")
+                ? "TikTok Messages"
+                : "TikTok",
+        };
+    }
+
     if (isSupportedFacebookHost(host)) {
         const fullMessaging = isFacebookFullPageMessagingLocation(locationLike);
         const miniChat = !fullMessaging && hasFacebookMiniChatDom(doc);
         const feedRoot = !fullMessaging && isFacebookFeedRootLocation(locationLike);
         const pathname = String(locationLike.pathname || "").toLowerCase();
+        const isStoriesOrReels =
+            pathname.startsWith("/stories") || pathname.startsWith("/reel");
         const isE2eeRoute = pathname.startsWith("/messages/e2ee/");
 
-        if (fullMessaging || miniChat || feedRoot) {
+        if (fullMessaging || miniChat || feedRoot || isStoriesOrReels) {
             return {
                 id: "facebook",
                 supported: true,
                 subsurface: fullMessaging
                     ? "messages_page"
-                    : miniChat
-                      ? "feed_minichat"
-                      : "feed_standby",
+                    : isStoriesOrReels
+                      ? "stories"
+                      : miniChat
+                        ? "feed_minichat"
+                        : "feed_standby",
                 isE2eeRoute,
                 isMessageRequests: isMessageRequestLocation(locationLike),
                 label: fullMessaging
                     ? "Facebook Messaging"
-                    : miniChat
-                      ? "Facebook Feed Mini-Chat"
-                      : "Facebook Feed (Mini-Chat Standby)",
+                    : pathname.startsWith("/stories")
+                      ? "Facebook Stories"
+                      : pathname.startsWith("/reel")
+                        ? "Facebook Reels"
+                        : miniChat
+                          ? "Facebook Feed Mini-Chat"
+                          : "Facebook Feed (Mini-Chat Standby)",
             };
         }
 

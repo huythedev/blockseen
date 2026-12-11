@@ -16,7 +16,7 @@
       <a class="brand" href="./" aria-label="BlockSeen home">
         <img src="./assets/icon128.png" alt="" width="30" height="30" />
         <span>BlockSeen</span>
-        <small>v0.1.1</small>
+        <small>v0.2.0</small>
       </a>
       <nav class="nav" aria-label="Primary">
         <a data-i="i0" class="nav-opt" href="#features">Features</a>
@@ -39,11 +39,12 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <h1 data-i="i5">Read Messenger without sending &ldquo;Seen.&rdquo;</h1>
+          <h1 data-i="i5">Browse &amp; read without sending &ldquo;Seen.&rdquo;</h1>
           <p data-i="i6" class="lead">
-            BlockSeen suppresses outgoing read receipts across standard and end-to-end encrypted (E2EE)
-            Messenger conversations on <code>messenger.com</code> and desktop <code>facebook.com</code>,
-            while message sending, encrypted history, typing, and media playback stay completely native.
+            BlockSeen suppresses outgoing read receipts, story/reel/profile view signals, typing indicators,
+            and online status across <code>messenger.com</code>, desktop <code>facebook.com</code>,
+            <code>instagram.com</code>, and <code>tiktok.com</code> &mdash; all 100% on-device while
+            messaging, encrypted history, and media playback stay completely native.
           </p>
           <div class="actions">
             <a data-i="i7" class="btn" href="https://chromewebstore.google.com/detail/blockseen-%E2%80%94-hide-seen-for/nigkghhidkiliplpdbiddbjjdganhfja" target="_blank" rel="noopener">Add to Chrome</a>
@@ -63,7 +64,7 @@
             <div class="demo-bar">
               <div class="demo-brand">
                 <img src="./assets/icon128.png" alt="" width="24" height="24" />
-                <div><b>BlockSeen</b><span>v0.1.1</span></div>
+                <div><b>BlockSeen</b><span>v0.2.0</span></div>
               </div>
               <div class="demo-bar-right">
                 <span class="demo-mini-btn" id="demoLangIcon" aria-hidden="true">
@@ -207,9 +208,14 @@
                 <td data-i="i51" data-label="Notes">Intentionally left untouched so pending and filtered message requests load reliably.</td>
               </tr>
               <tr>
-                <td data-label="Surface"><code>instagram.com</code>, <code>tiktok.com</code></td>
-                <td data-label="Support level"><span data-i="r0" class="chip chip--info">Coming soon</span></td>
-                <td data-i="r1" data-label="Notes">Planned support for anonymous DM reading, Stories, Reels, profile views, typing indicators, and online status.</td>
+                <td data-label="Surface"><code>https://*.instagram.com/*</code></td>
+                <td data-label="Support level"><span data-i="r0" class="chip chip--ok">Supported</span></td>
+                <td data-i="r1" data-label="Notes">Covers DM read receipts, Stories, Highlights, Reels, typing indicators, and online status via transport &amp; worker guards.</td>
+              </tr>
+              <tr>
+                <td data-label="Surface"><code>https://*.tiktok.com/*</code></td>
+                <td data-label="Support level"><span data-i="r0" class="chip chip--ok">Supported</span></td>
+                <td data-i="r1t" data-label="Notes">Covers DM read receipts, Stories, profile views, typing indicators, and online status on TikTok Web.</td>
               </tr>
               <tr>
                 <td data-i="i52" data-label="Surface"><code>m.facebook.com</code>, WhatsApp Web, mobile apps</td>
@@ -222,25 +228,25 @@
 
         <div class="roadmap" id="roadmap">
           <div class="roadmap-head">
-            <h3 data-i="r2">Coming soon</h3>
-            <p data-i="r3">Upcoming privacy shields and platforms on the roadmap — zero extra permissions requested until they ship.</p>
+            <h3 data-i="r2">New in v0.2.0</h3>
+            <p data-i="r3">Independent privacy shields across Facebook, Messenger, Instagram, and TikTok — all toggleable live without reloading.</p>
           </div>
           <div class="roadmap-grid">
-            <article class="card card--soon">
-              <div class="card-top"><h4 data-i="r4">Facebook &amp; Messenger</h4><span data-i="r0" class="chip chip--info">Coming soon</span></div>
-              <p data-i="r5">View Facebook Stories &amp; Reels anonymously, hide &ldquo;is typing&hellip;&rdquo; indicators, and hide your online/active status.</p>
+            <article class="card">
+              <div class="card-top"><h4 data-i="r4">Facebook &amp; Messenger</h4><span data-i="r0" class="chip chip--ok">Supported</span></div>
+              <p data-i="r5">Hide Seen (standard &amp; E2EE), view Facebook Stories &amp; Reels anonymously, hide typing indicators, and hide online status.</p>
             </article>
-            <article class="card card--soon">
-              <div class="card-top"><h4 data-i="r6">Instagram</h4><span data-i="r0" class="chip chip--info">Coming soon</span></div>
+            <article class="card">
+              <div class="card-top"><h4 data-i="r6">Instagram</h4><span data-i="r0" class="chip chip--ok">Supported</span></div>
               <p data-i="r7">Read DMs without sending Seen, watch Stories, Highlights &amp; Reels anonymously, and hide typing &amp; active status.</p>
             </article>
-            <article class="card card--soon">
-              <div class="card-top"><h4 data-i="r8">TikTok</h4><span data-i="r0" class="chip chip--info">Coming soon</span></div>
+            <article class="card">
+              <div class="card-top"><h4 data-i="r8">TikTok</h4><span data-i="r0" class="chip chip--ok">Supported</span></div>
               <p data-i="r9">Read DMs anonymously, view Stories &amp; profiles without leaving view history, and hide typing &amp; online status.</p>
             </article>
             <article class="card card--soon">
-              <div class="card-top"><h4 data-i="r10">Smart Privacy Controls</h4><span data-i="r0" class="chip chip--info">Coming soon</span></div>
-              <p data-i="r11">Per-platform switches, quick pause timer, and anonymous view-history protection &mdash; always 100% on-device.</p>
+              <div class="card-top"><h4 data-i="r10">Per-Platform Controls</h4><span data-i="r12" class="chip chip--info">Coming next</span></div>
+              <p data-i="r11">Granular per-site switches and quick pause timer &mdash; always 100% on-device with zero telemetry.</p>
             </article>
           </div>
         </div>
@@ -274,6 +280,8 @@
               <code>www.facebook.com</code>
               <code>web.facebook.com</code>
               <code>www.fbsbx.com/*</code>
+              <code>*.instagram.com</code>
+              <code>*.tiktok.com</code>
             </div>
           </div>
           <a data-i="i63" class="btn btn--ghost" href="./privacy.html">Read the privacy policy</a>
@@ -306,7 +314,7 @@ cd blockseen
 npm run build      # bundles and icons into dist/
 npm test           # rebuilds, runs all 22 tests
 npm run validate   # manifest, scopes, privacy rules
-npm run package    # releases/blockseen-v0.1.1-verified.zip</code></pre>
+npm run package    # releases/blockseen-v0.2.0-verified.zip</code></pre>
             <ol>
               <li data-i="i68">Open <code>chrome://extensions</code> and enable <strong>Developer mode</strong>.</li>
               <li data-i="i69">Click <strong>Load unpacked</strong> and choose the generated <code>dist/</code> folder.</li>

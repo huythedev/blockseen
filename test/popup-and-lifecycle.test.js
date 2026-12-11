@@ -94,7 +94,14 @@ function createMiniPopupDom() {
     make("span", "hintFocusGuard");
     make("span", "hintPreserveUnread");
 
-    for (const id of ["toggleHideSeen", "toggleFocusGuard", "togglePreserveUnread"]) {
+    for (const id of [
+        "toggleHideSeen",
+        "toggleBlockStoryView",
+        "toggleBlockTyping",
+        "toggleBlockOnlineStatus",
+        "toggleFocusGuard",
+        "togglePreserveUnread",
+    ]) {
         const row = make("label", "");
         row.className = "control-row";
         const input = make("input", id);
@@ -122,22 +129,20 @@ function createMiniPopupDom() {
     };
 }
 
-test("Popup HTML excludes Let-Seen-through / Typing / Story features and controller renders honest status & persists toggles", async () => {
+test("Popup HTML includes v0.2.0 privacy shields (excluding per-chat Let-Seen-through) and controller renders honest status & persists toggles", async () => {
     const popupHtml = fs.readFileSync(
         path.join(ROOT, "dist", "popup", "popup.html"),
         "utf8",
     );
     assert.ok(
         !/let\s+seen\s+through/i.test(popupHtml),
-        "popup v1 must not include per-chat 'Let Seen through' feature",
+        "popup must not include per-chat 'Let Seen through' feature",
     );
     assert.ok(
-        !/hide\s+typing/i.test(popupHtml),
-        "popup must not include unrelated Hide Typing controls",
-    );
-    assert.ok(
-        !/story\s+view/i.test(popupHtml),
-        "popup must not include unrelated Story View controls",
+        popupHtml.includes("toggleBlockStoryView") &&
+            popupHtml.includes("toggleBlockTyping") &&
+            popupHtml.includes("toggleBlockOnlineStatus"),
+        "popup must include Story/Reel, Typing, and Online status controls",
     );
 
     const chromeEnv = createFakeChromeEnv();
@@ -158,7 +163,7 @@ test("Popup HTML excludes Let-Seen-through / Typing / Story features and control
 
     assert.equal(
         dom.byId.get("versionLabel").textContent,
-        "v0.1.1",
+        "v0.2.0",
     );
     assert.equal(dom.byId.get("statusBadge").textContent, "RLD");
     assert.match(dom.byId.get("statusTitle").textContent, /Reload tab required/);

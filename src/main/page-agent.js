@@ -28,10 +28,12 @@ import {
 } from "../shared/settings.js";
 import {
     classifySurface,
+    isInstagramHost,
     isMawProxyLocation,
     isMessageRequestLocation,
     isMessengerHost,
     isSupportedFacebookHost,
+    isTikTokHost,
 } from "../shared/surface.js";
 import { installBridgeGuard } from "./bridge-guard.js";
 import { installFocusGuard } from "./focus-guard.js";
@@ -45,9 +47,11 @@ export function startPageAgent(win = window) {
     const isMessenger = isMessengerHost(host);
     const isFacebook = isSupportedFacebookHost(host);
     const isMawProxy = isMawProxyLocation(win.location);
+    const isInstagram = isInstagramHost(host);
+    const isTikTok = isTikTokHost(host);
 
     // Strictly exit on non-MAW `fbsbx.com` paths or unsupported domains.
-    if (!isMessenger && !isFacebook && !isMawProxy) {
+    if (!isMessenger && !isFacebook && !isMawProxy && !isInstagram && !isTikTok) {
         return null;
     }
 
@@ -76,7 +80,11 @@ export function startPageAgent(win = window) {
         ? "maw_proxy"
         : isMessenger
           ? "messenger"
-          : "facebook";
+          : isInstagram
+            ? "instagram"
+            : isTikTok
+              ? "tiktok"
+              : "facebook";
 
     let emitTimer = null;
 
@@ -168,6 +176,36 @@ export function startPageAgent(win = window) {
             if (state.isMessageRequestContext()) return false;
             return true;
         },
+        shouldBlockStoryView() {
+            return Boolean(settings.blockStoryView);
+        },
+        shouldBlockTyping() {
+            return Boolean(settings.blockTyping);
+        },
+        shouldBlockOnlineStatus() {
+            return Boolean(settings.blockOnlineStatus);
+        },
+        shouldInterceptAny() {
+            return Boolean(
+                state.shouldBlockSeen() ||
+                    settings.blockStoryView ||
+                    settings.blockTyping ||
+                    settings.blockOnlineStatus,
+            );
+        },
+        getInterceptionPolicy() {
+            return {
+                blockSeen: state.shouldBlockSeen(),
+                blockStoryView: Boolean(settings.blockStoryView),
+                blockTyping: Boolean(settings.blockTyping),
+                blockOnlineStatus: Boolean(settings.blockOnlineStatus),
+            };
+        },
+        recordBlockedCategory(category) {
+            if (category === "story") state.increment("storyViewsBlocked");
+            else if (category === "typing") state.increment("typingIndicatorsBlocked");
+            else if (category === "online") state.increment("onlineStatusBlocked");
+        },
         shouldSpoofFocus() {
             return Boolean(settings.hideSeen && settings.focusGuard);
         },
@@ -211,12 +249,17 @@ export function startPageAgent(win = window) {
         getSnapshot: buildSnapshot,
     };
 
-    // Install all four interception layers synchronously at `document_start`
-    // before Messenger's scripts execute.
-    installModuleGuard(win, state);
-    installBridgeGuard(win, state);
-    installTransportGuard(win, state);
-    installFocusGuard(win, state);
+    // Install interception layers synchronously at `document_start`.
+    // Meta surfaces get all four layers; Instagram & TikTok get Worker/Port bridge + Transport guards.
+    if (isMessenger || isFacebook || isMawProxy) {
+        installModuleGuard(win, state);
+        installBridgeGuard(win, state);
+        installTransportGuard(win, state);
+        installFocusGuard(win, state);
+    } else {
+        installBridgeGuard(win, state);
+        installTransportGuard(win, state);
+    }
 
     // Listen for validated settings updates from the isolated content script.
     win.addEventListener("message", (event) => {

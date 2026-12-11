@@ -39,12 +39,18 @@ export function rewriteJsonSourcePreservingSpans(source, sanitizer) {
             };
         }
         if (result.blockedAll) {
-            return { value: undefined, changed: true, blockedAll: true };
+            return {
+                value: undefined,
+                changed: true,
+                blockedAll: true,
+                category: result.category,
+            };
         }
         return {
             value: `${source.slice(0, leadLen)}${result.source}${source.slice(endIdx)}`,
             changed: true,
             blockedAll: false,
+            category: result.category,
         };
     } catch (_err) {
         return { value: source, changed: false, blockedAll: false };
@@ -59,7 +65,12 @@ function sanitizeContainerSpan(source, sanitizer, depth) {
         return { source, changed: false, blockedAll: false };
     }
     if (outcome.blockedAll) {
-        return { source: undefined, changed: true, blockedAll: true };
+        return {
+            source: undefined,
+            changed: true,
+            blockedAll: true,
+            category: outcome.category,
+        };
     }
     const rewritten = emitValuePreservingRawSpans(
         source,
@@ -68,7 +79,12 @@ function sanitizeContainerSpan(source, sanitizer, depth) {
         depth + 1,
     );
     if (typeof rewritten !== "string") return null;
-    return { source: rewritten, changed: true, blockedAll: false };
+    return {
+        source: rewritten,
+        changed: true,
+        blockedAll: false,
+        category: outcome.category,
+    };
 }
 
 export function emitValuePreservingRawSpans(

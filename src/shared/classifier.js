@@ -106,10 +106,71 @@ const EXPLICIT_SEEN_LABELS = new Set([
     "markseen",
     "markasread",
     "threadseen",
+    "markthreadseen",
+    "itemseen",
+    "directv2markseen",
+    "polarisdirectmarkthreadseenmutation",
+    "markconversationread",
+]);
+
+const EXPLICIT_STORY_VIEW_LABELS = new Set([
+    "storiesupdateseenstatemutation",
+    "storiesreaderupdateseenstatemutation",
+    "storiesupdateseenstate",
+    "fbstoriesupdateseenstatemutation",
+    "directstoryseenmutation",
+    "storycardseenmutation",
+    "cometstoriesseenmutation",
+    "storiesseenmutation",
+    "fbreelsseenmutation",
+    "polarisapireelseenmutation",
+    "polarisstoriesv3seenmutation",
+    "polarisstoriesv3seenmutationdirect",
+    "usepolarisstoriesv3seenmutation",
+    "igstoriesseenmutation",
+    "storyseen",
+    "reelseen",
+    "markstoryseen",
+    "reportprofileview",
+]);
+
+const EXPLICIT_TYPING_LABELS = new Set([
+    "updatetypingindicator",
+    "updatetypingindicatormutation",
+    "sendtypingindicator",
+    "sendtypingindicatormutation",
+    "lsupdatetypingindicator",
+    "lssendtypingindicator",
+    "mawbridgesendtypingindicator",
+    "mawsendtypingindicator",
+    "cometmessengertypingmutation",
+    "mwtypingindicatormutation",
+    "indicateactivity",
+    "typingactivity",
+    "sendtyping",
+    "typingindicator",
+    "typingstatus",
+]);
+
+const EXPLICIT_ONLINE_STATUS_LABELS = new Set([
+    "reportappstate",
+    "reportappstatetask",
+    "reportappstatemutation",
+    "updatepresence",
+    "updatepresencemutation",
+    "sendpresence",
+    "setpresence",
+    "setactivestatusmutation",
+    "presenceupdatemutation",
+    "presenceping",
+    "copresence",
+    "foregroundstate",
+    "setclientsettings",
+    "reportonlinestatus",
+    "updateonlinestatus",
 ]);
 
 const SAFE_NON_SEEN_TASK_LABELS = new Set([
-    "3",   // UpdatePresence / typing (out of scope: BlockSeen does not block typing/presence)
     "23",  // AddParticipantsTask
     "25",  // UpdateAdminTask
     "29",  // SendReactionTask
@@ -120,7 +181,6 @@ const SAFE_NON_SEEN_TASK_LABELS = new Set([
     "37",  // SetThreadImageTask
     "46",  // SendMessageTask
     "66",  // AcceptMessageRequestTask
-    "123", // ReportAppStateTask
     "130", // CreateGroupTask
     "140", // RemoveParticipantTask
     "144", // MuteThreadTask
@@ -154,7 +214,71 @@ const LEGACY_SEEN_URL_PATTERNS = [
     "/ajax/mercury/read_receipts.php",
     "/ajax/messaging/read_receipts.php",
     "/ajax/chat/read_receipts.php",
+    "/v1/message/mark_read",
+    "/v2/message/mark_read",
+    "/im/conversation/mark_read",
+    "/im/mark_conversation_read",
+    "/api/im/mark_read",
+    "/tiktok/im/mark_read",
 ];
+
+const INSTAGRAM_SEEN_URL_RE =
+    /\/(?:api\/v1\/)?direct_v2\/(?:web\/)?threads\/[^/?#]+(?:\/items\/[^/?#]+)?\/seen\/?(?:$|\?)/i;
+
+const STORY_VIEW_URL_PATTERNS = [
+    "/api/v1/stories/reel/seen",
+    "/stories/reel/seen",
+    "/api/v1/media/seen",
+    "/stories/seen",
+    "/tiktok/story/view",
+    "/api/story/view",
+    "/aweme/v1/story/view",
+    "/im/story/seen",
+    "/api/user/profile/view",
+    "/aweme/v1/user/profile/view",
+    "/tiktok/user/profile/view",
+    "/api/item/view/report",
+];
+
+const TYPING_URL_PATTERNS = [
+    "/ajax/messaging/typ.php",
+    "/ajax/mercury/typ.php",
+    "/im/send_typing",
+    "/v1/im/typing",
+    "/api/im/typing",
+];
+
+const INSTAGRAM_TYPING_URL_RE =
+    /\/(?:api\/v1\/)?direct_v2\/(?:web\/)?threads\/[^/?#]+\/indicate_activity\/?(?:$|\?)/i;
+
+const ONLINE_STATUS_URL_PATTERNS = [
+    "/ajax/presence/reconnect.php",
+    "/ajax/presence/update.php",
+    "/ajax/presence/heartbeat.php",
+    "/api/v1/presence/set_presence",
+    "/api/v1/presence/heartbeat",
+    "/api/v1/direct_v2/presence/update",
+    "/im/online_status/report",
+    "/v1/im/presence",
+    "/api/im/online/heartbeat",
+];
+
+const DEFAULT_POLICY = Object.freeze({
+    blockSeen: true,
+    blockStoryView: false,
+    blockTyping: false,
+    blockOnlineStatus: false,
+});
+
+function resolvePolicy(policy) {
+    if (!policy || typeof policy !== "object") return DEFAULT_POLICY;
+    return {
+        blockSeen: policy.blockSeen !== undefined ? Boolean(policy.blockSeen) : true,
+        blockStoryView: Boolean(policy.blockStoryView),
+        blockTyping: Boolean(policy.blockTyping),
+        blockOnlineStatus: Boolean(policy.blockOnlineStatus),
+    };
+}
 
 const STATIC_OR_MEDIA_URL_RE =
     /\.(?:mp4|m4v|mov|webm|m3u8|mpd|m4s|ts|jpg|jpeg|png|webp|gif|mp3|wav|m4a|aac|css|js|mjs|woff2?)(?:$|\?)/i;
@@ -178,7 +302,28 @@ export function isStaticOrMediaUrl(urlString, method = "GET") {
 
 export function isLegacySeenEndpointUrl(urlString) {
     const url = String(urlString || "").toLowerCase();
-    return LEGACY_SEEN_URL_PATTERNS.some((p) => url.includes(p));
+    return (
+        LEGACY_SEEN_URL_PATTERNS.some((p) => url.includes(p)) ||
+        INSTAGRAM_SEEN_URL_RE.test(url)
+    );
+}
+
+export function isStoryViewEndpointUrl(urlString) {
+    const url = String(urlString || "").toLowerCase();
+    return STORY_VIEW_URL_PATTERNS.some((p) => url.includes(p));
+}
+
+export function isTypingEndpointUrl(urlString) {
+    const url = String(urlString || "").toLowerCase();
+    return (
+        TYPING_URL_PATTERNS.some((p) => url.includes(p)) ||
+        INSTAGRAM_TYPING_URL_RE.test(url)
+    );
+}
+
+export function isOnlineStatusEndpointUrl(urlString) {
+    const url = String(urlString || "").toLowerCase();
+    return ONLINE_STATUS_URL_PATTERNS.some((p) => url.includes(p));
 }
 
 function tryParseJsonObject(value) {
@@ -368,7 +513,6 @@ export function isStructuredReadOnlyOrRequestHydrationObject(obj) {
         labelNorm === "openthreadhistory" ||
         labelNorm === "hydrateoldermessages" ||
         labelNorm === "messagemetadataload" ||
-        labelNorm === "presenceping" ||
         labelNorm === "bridgebatchflush"
     ) {
         const hasExplicitReadFlag = [...READ_RECEIPT_FLAG_KEYS].some(
@@ -378,6 +522,137 @@ export function isStructuredReadOnlyOrRequestHydrationObject(obj) {
     }
 
     return false;
+}
+
+export function isDedicatedStoryViewObject(obj) {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
+    if (isStructuredMessageSendObject(obj)) return false;
+    const fields = getNormalizedFieldMap(obj);
+    const opIdentity = normalizeIdentity(
+        fields.fbapireqfriendlyname ||
+            fields.operationname ||
+            fields.label ||
+            fields.operation ||
+            fields.command ||
+            fields.action ||
+            "",
+    );
+    if (EXPLICIT_STORY_VIEW_LABELS.has(opIdentity)) return true;
+    if (
+        opIdentity.includes("mutation") &&
+        (opIdentity.includes("storyseen") ||
+            opIdentity.includes("storiesupdateseen") ||
+            opIdentity.includes("storiesreaderupdateseen") ||
+            opIdentity.includes("reelseen"))
+    ) {
+        return true;
+    }
+    if (
+        fields.viewseenat !== undefined &&
+        (fields.reelid !== undefined ||
+            fields.storyid !== undefined ||
+            fields.reels !== undefined)
+    ) {
+        return true;
+    }
+    return false;
+}
+
+export function isDedicatedTypingObject(obj) {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
+    if (isStructuredMessageSendObject(obj)) return false;
+    const fields = getNormalizedFieldMap(obj);
+    const payloadObj = tryParseJsonObject(fields.payload);
+    const pFields = payloadObj ? getNormalizedFieldMap(payloadObj) : fields;
+
+    const labelRaw = fields.label !== undefined ? String(fields.label).trim() : "";
+    if (labelRaw === "3") {
+        const hasTypingField =
+            pFields.istyping !== undefined ||
+            pFields.typing !== undefined ||
+            pFields.typingstate !== undefined ||
+            pFields.state !== undefined;
+        return hasTypingField && hasThreadTargetInObject(fields, pFields);
+    }
+
+    const opIdentity = normalizeIdentity(
+        fields.label ||
+            fields.operation ||
+            fields.procedure ||
+            fields.command ||
+            fields.action ||
+            fields.taskname ||
+            fields.type ||
+            fields.fbapireqfriendlyname ||
+            fields.operationname ||
+            "",
+    );
+    if (EXPLICIT_TYPING_LABELS.has(opIdentity)) return true;
+
+    const typeNorm = normalizeIdentity(fields.type || pFields.type || "");
+    if (
+        (typeNorm === "typing" || typeNorm === "composing") &&
+        (hasThreadTargetInObject(fields, pFields) ||
+            fields.to !== undefined ||
+            pFields.to !== undefined ||
+            fields.conversationid !== undefined ||
+            pFields.conversationid !== undefined)
+    ) {
+        return true;
+    }
+
+    return false;
+}
+
+export function isDedicatedOnlineStatusObject(obj) {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return false;
+    if (isStructuredMessageSendObject(obj)) return false;
+    const fields = getNormalizedFieldMap(obj);
+    const payloadObj = tryParseJsonObject(fields.payload);
+    const pFields = payloadObj ? getNormalizedFieldMap(payloadObj) : fields;
+
+    const labelRaw = fields.label !== undefined ? String(fields.label).trim() : "";
+    if (labelRaw === "123") {
+        return true;
+    }
+
+    const opIdentity = normalizeIdentity(
+        fields.label ||
+            fields.operation ||
+            fields.procedure ||
+            fields.command ||
+            fields.action ||
+            fields.taskname ||
+            fields.type ||
+            fields.fbapireqfriendlyname ||
+            fields.operationname ||
+            "",
+    );
+    if (EXPLICIT_ONLINE_STATUS_LABELS.has(opIdentity)) return true;
+
+    if (
+        fields.inforegroundapp !== undefined ||
+        fields.inforegrounddevice !== undefined ||
+        pFields.inforegroundapp !== undefined ||
+        pFields.inforegrounddevice !== undefined ||
+        fields.makeuseravailablewheninforeground !== undefined ||
+        pFields.makeuseravailablewheninforeground !== undefined ||
+        fields.copresence !== undefined ||
+        pFields.copresence !== undefined
+    ) {
+        return true;
+    }
+
+    return false;
+}
+
+function classifyDedicatedBlockedObject(obj, policy) {
+    const p = resolvePolicy(policy);
+    if (p.blockSeen && isDedicatedOutgoingSeenObject(obj)) return "seen";
+    if (p.blockStoryView && isDedicatedStoryViewObject(obj)) return "story";
+    if (p.blockTyping && isDedicatedTypingObject(obj)) return "typing";
+    if (p.blockOnlineStatus && isDedicatedOnlineStatusObject(obj)) return "online";
+    return null;
 }
 
 /**
@@ -628,16 +903,17 @@ function isEnvelopeShellOnly(obj) {
  * - `Worker.prototype.postMessage` & `MessagePort.prototype.postMessage` objects/arrays/strings
  * - `fetch` / `XMLHttpRequest` / `URLSearchParams` bodies
  */
-export function sanitizeStructuredValue(value, depth = 0) {
+export function sanitizeStructuredValue(value, depth = 0, policy = DEFAULT_POLICY) {
     if (!value || depth > 8) {
         return { value, changed: false, blockedAll: false };
     }
+    const p = resolvePolicy(policy);
 
     if (typeof value === "string") {
         const trimmed = value.trim();
         if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
             return rewriteJsonSourcePreservingSpans(value, (parsed, d) =>
-                sanitizeStructuredValue(parsed, depth + 1 + d),
+                sanitizeStructuredValue(parsed, depth + 1 + d, p),
             );
         }
         return { value, changed: false, blockedAll: false };
@@ -645,19 +921,24 @@ export function sanitizeStructuredValue(value, depth = 0) {
 
     if (Array.isArray(value)) {
         let changed = false;
+        let lastCategory = null;
         const retained = [];
 
         for (const item of value) {
-            if (isDedicatedOutgoingSeenObject(item)) {
+            const blockedCat = classifyDedicatedBlockedObject(item, p);
+            if (blockedCat) {
                 changed = true;
+                lastCategory = blockedCat;
                 continue;
             }
-            const sub = sanitizeStructuredValue(item, depth + 1);
+            const sub = sanitizeStructuredValue(item, depth + 1, p);
             if (sub.blockedAll) {
                 changed = true;
+                if (sub.category) lastCategory = sub.category;
                 continue;
             }
             changed = changed || sub.changed;
+            if (sub.category) lastCategory = sub.category;
             retained.push(sub.value);
         }
 
@@ -668,6 +949,7 @@ export function sanitizeStructuredValue(value, depth = 0) {
             value: retained,
             changed: true,
             blockedAll: retained.length === 0,
+            category: lastCategory || "seen",
         };
     }
 
@@ -685,6 +967,9 @@ export function sanitizeStructuredValue(value, depth = 0) {
 
         // 1. Preserve message sends (sanitizing only bundled truthy seen flags)
         if (isStructuredMessageSendObject(value)) {
+            if (!p.blockSeen) {
+                return { value, changed: false, blockedAll: false };
+            }
             return sanitizeSendTaskBundledSeenMetadata(value);
         }
 
@@ -696,7 +981,7 @@ export function sanitizeStructuredValue(value, depth = 0) {
             return { value, changed: false, blockedAll: false };
         }
 
-        // 3. Drop dedicated outgoing read-receipt task/command objects
+        // 3. Drop dedicated outgoing read-receipt / story / typing / online objects
         const fields = getNormalizedFieldMap(value);
         const hasTaskContainer =
             Array.isArray(fields.tasks) ||
@@ -705,12 +990,21 @@ export function sanitizeStructuredValue(value, depth = 0) {
             (typeof fields.payload === "string" &&
                 fields.payload.includes('"tasks"'));
 
-        if (!hasTaskContainer && isDedicatedOutgoingSeenObject(value)) {
-            return { value: undefined, changed: true, blockedAll: true };
+        if (!hasTaskContainer) {
+            const blockedCat = classifyDedicatedBlockedObject(value, p);
+            if (blockedCat) {
+                return {
+                    value: undefined,
+                    changed: true,
+                    blockedAll: true,
+                    category: blockedCat,
+                };
+            }
         }
 
-        // 4. Recurse into container properties (`tasks`, `variables`, `input`, stringified `payload`, etc.)
+        // 4. Recurse into container properties
         let changed = false;
+        let lastCategory = null;
         const clone = {};
 
         for (const key of Object.keys(value)) {
@@ -722,15 +1016,17 @@ export function sanitizeStructuredValue(value, depth = 0) {
                 continue;
             }
 
-            const sub = sanitizeStructuredValue(child, depth + 1);
+            const sub = sanitizeStructuredValue(child, depth + 1, p);
             if (sub.blockedAll) {
                 changed = true;
+                if (sub.category) lastCategory = sub.category;
                 if (["tasks", "tasklist", "batch"].includes(normKey)) {
                     clone[key] = [];
                 }
                 continue;
             }
             changed = changed || sub.changed;
+            if (sub.category) lastCategory = sub.category;
             clone[key] = sub.value;
         }
 
@@ -742,6 +1038,7 @@ export function sanitizeStructuredValue(value, depth = 0) {
             value: clone,
             changed: true,
             blockedAll: isEnvelopeShellOnly(clone),
+            category: lastCategory || "seen",
         };
     }
 
@@ -775,36 +1072,52 @@ export function neutralizeOutgoingReceiptFlagsInArgs(args) {
  * Inspects URL-encoded / GraphQL form bodies (e.g. `/ls_req` or `/api/graphql/`).
  * Returns `{ action: "allow" | "block" | "sanitize", body }`.
  */
-export function inspectAndSanitizeHttpPayload(body, urlString, method = "POST") {
+export function inspectAndSanitizeHttpPayload(
+    body,
+    urlString,
+    method = "POST",
+    policy = DEFAULT_POLICY,
+) {
     if (isStaticOrMediaUrl(urlString, method)) {
         return { action: "allow", body };
     }
-    if (isLegacySeenEndpointUrl(urlString)) {
-        return { action: "block", body: undefined };
+    const p = resolvePolicy(policy);
+
+    if (p.blockSeen && isLegacySeenEndpointUrl(urlString)) {
+        return { action: "block", body: undefined, category: "seen" };
+    }
+    if (p.blockStoryView && isStoryViewEndpointUrl(urlString)) {
+        return { action: "block", body: undefined, category: "story" };
+    }
+    if (p.blockTyping && isTypingEndpointUrl(urlString)) {
+        return { action: "block", body: undefined, category: "typing" };
+    }
+    if (p.blockOnlineStatus && isOnlineStatusEndpointUrl(urlString)) {
+        return { action: "block", body: undefined, category: "online" };
     }
     if (!body) {
         return { action: "allow", body };
     }
 
-    // 1. URLSearchParams instance
     if (typeof URLSearchParams !== "undefined" && body instanceof URLSearchParams) {
-        const res = sanitizeSearchParamsObject(body);
-        return res;
+        return sanitizeSearchParamsObject(body, p);
     }
 
-    // 2. String body (JSON or form-urlencoded)
     if (typeof body === "string") {
         const trimmed = body.trim();
         if (!trimmed) return { action: "allow", body };
 
         if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
-            const res = sanitizeStructuredValue(body, 0);
-            if (res.blockedAll) return { action: "block", body: undefined };
-            if (res.changed) return { action: "sanitize", body: res.value };
+            const res = sanitizeStructuredValue(body, 0, p);
+            if (res.blockedAll) {
+                return { action: "block", body: undefined, category: res.category };
+            }
+            if (res.changed) {
+                return { action: "sanitize", body: res.value, category: res.category };
+            }
             return { action: "allow", body };
         }
 
-        // Form-urlencoded body (e.g. `fb_api_req_friendly_name=...&variables=...` or `payload=...`)
         if (trimmed.includes("=")) {
             try {
                 const params = new URLSearchParams(body);
@@ -814,7 +1127,6 @@ export function inspectAndSanitizeHttpPayload(body, urlString, method = "POST") 
                         "",
                 );
 
-                // GraphQL read-only queries pass immediately
                 if (
                     friendlyName.includes("query") &&
                     !friendlyName.includes("mutation")
@@ -822,7 +1134,6 @@ export function inspectAndSanitizeHttpPayload(body, urlString, method = "POST") 
                     return { action: "allow", body };
                 }
 
-                // Message request route preloads pass immediately
                 const rawVariables = params.get("variables") || "";
                 if (
                     isMessageRequestRouteText(`${friendlyName} ${rawVariables}`) &&
@@ -831,19 +1142,51 @@ export function inspectAndSanitizeHttpPayload(body, urlString, method = "POST") 
                     return { action: "allow", body };
                 }
 
-                // Explicit GraphQL Seen mutation (e.g. MarkThreadAsReadMutation / DirectSeenMutation)
                 if (
+                    p.blockSeen &&
                     friendlyName.includes("mutation") &&
                     (EXPLICIT_SEEN_LABELS.has(friendlyName) ||
                         friendlyName.includes("markthreadasread") ||
                         friendlyName.includes("markthreadread") ||
                         friendlyName.includes("readreceipt"))
                 ) {
-                    return { action: "block", body: undefined };
+                    return { action: "block", body: undefined, category: "seen" };
                 }
 
-                // GraphQL SendMessageMutation with bundled read metadata in `variables`
                 if (
+                    p.blockStoryView &&
+                    (EXPLICIT_STORY_VIEW_LABELS.has(friendlyName) ||
+                        (friendlyName.includes("mutation") &&
+                            (friendlyName.includes("storyseen") ||
+                                friendlyName.includes("storiesupdateseen") ||
+                                friendlyName.includes("storiesreaderupdateseen") ||
+                                friendlyName.includes("reelseen"))))
+                ) {
+                    return { action: "block", body: undefined, category: "story" };
+                }
+
+                if (
+                    p.blockTyping &&
+                    (EXPLICIT_TYPING_LABELS.has(friendlyName) ||
+                        (friendlyName.includes("mutation") &&
+                            friendlyName.includes("typingindicator")))
+                ) {
+                    return { action: "block", body: undefined, category: "typing" };
+                }
+
+                if (
+                    p.blockOnlineStatus &&
+                    (EXPLICIT_ONLINE_STATUS_LABELS.has(friendlyName) ||
+                        (friendlyName.includes("mutation") &&
+                            (friendlyName.includes("reportappstate") ||
+                                friendlyName.includes("updatepresence") ||
+                                friendlyName.includes("activestatus"))))
+                ) {
+                    return { action: "block", body: undefined, category: "online" };
+                }
+
+                if (
+                    p.blockSeen &&
                     friendlyName.includes("sendmessagemutation") &&
                     rawVariables.trim().startsWith("{")
                 ) {
@@ -864,15 +1207,23 @@ export function inspectAndSanitizeHttpPayload(body, urlString, method = "POST") 
                     );
                     if (varRes.changed && typeof varRes.value === "string") {
                         params.set("variables", varRes.value);
-                        return { action: "sanitize", body: params.toString() };
+                        return {
+                            action: "sanitize",
+                            body: params.toString(),
+                            category: "seen",
+                        };
                     }
                     return { action: "allow", body };
                 }
 
-                const paramRes = sanitizeSearchParamsObject(params);
+                const paramRes = sanitizeSearchParamsObject(params, p);
                 if (paramRes.action === "block") return paramRes;
                 if (paramRes.action === "sanitize") {
-                    return { action: "sanitize", body: paramRes.body.toString() };
+                    return {
+                        action: "sanitize",
+                        body: paramRes.body.toString(),
+                        category: paramRes.category,
+                    };
                 }
             } catch (_err) {
                 return { action: "allow", body };
@@ -883,11 +1234,12 @@ export function inspectAndSanitizeHttpPayload(body, urlString, method = "POST") 
     return { action: "allow", body };
 }
 
-function sanitizeSearchParamsObject(params) {
+function sanitizeSearchParamsObject(params, policy = DEFAULT_POLICY) {
     const entries = [...params.entries()];
     let changed = false;
-    let removedSeenEntry = false;
+    let removedEntry = false;
     let retainedSubstantiveEntry = false;
+    let lastCategory = null;
     const nextEntries = [];
 
     for (const [k, v] of entries) {
@@ -896,15 +1248,17 @@ function sanitizeSearchParamsObject(params) {
             nextEntries.push([k, v]);
             continue;
         }
-        const res = sanitizeStructuredValue(v, 0);
+        const res = sanitizeStructuredValue(v, 0, policy);
         if (res.blockedAll) {
             changed = true;
-            removedSeenEntry = true;
+            removedEntry = true;
+            if (res.category) lastCategory = res.category;
             continue;
         }
         if (res.changed) {
             changed = true;
             retainedSubstantiveEntry = true;
+            if (res.category) lastCategory = res.category;
             nextEntries.push([k, res.value]);
             continue;
         }
@@ -915,13 +1269,13 @@ function sanitizeSearchParamsObject(params) {
     if (!changed) {
         return { action: "allow", body: params };
     }
-    if (removedSeenEntry && !retainedSubstantiveEntry) {
-        return { action: "block", body: undefined };
+    if (removedEntry && !retainedSubstantiveEntry) {
+        return { action: "block", body: undefined, category: lastCategory || "seen" };
     }
 
     const out = new URLSearchParams();
     for (const [k, v] of nextEntries) {
         out.append(k, v);
     }
-    return { action: "sanitize", body: out };
+    return { action: "sanitize", body: out, category: lastCategory || "seen" };
 }

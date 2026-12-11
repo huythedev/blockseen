@@ -13,7 +13,7 @@
         <img class="brand-icon" src="../icons/icon32.png" alt="" width="24" height="24" />
         <div class="brand-meta">
           <h1 class="brand-title">BlockSeen</h1>
-          <p class="brand-subtitle" id="versionLabel">v0.1.1</p>
+          <p class="brand-subtitle" id="versionLabel">v0.2.0</p>
         </div>
       </div>
       <div class="header-actions">
@@ -32,18 +32,52 @@
     </section>
 
     <section class="controls" aria-label="Privacy Controls">
-      <label class="control-row primary-row" for="toggleHideSeen">
-        <div class="control-copy">
-          <span class="control-label" id="labelHideSeen">Hide &ldquo;Seen&rdquo; status</span>
-          <span class="control-hint" id="hintHideSeen">Others won&rsquo;t see when you read their messages (standard &amp; E2EE chats).</span>
+      <div class="shield-group">
+        <div class="sub-controls-head">
+          <span id="shieldsGroupTitle">Privacy shields</span>
+          <span class="platform-strip">FB · IG · TikTok</span>
         </div>
-        <input type="checkbox" id="toggleHideSeen" class="switch-input" checked />
-        <span class="switch-track" aria-hidden="true"></span>
-      </label>
+
+        <label class="control-row" for="toggleHideSeen">
+          <div class="control-copy">
+            <span class="control-label" id="labelHideSeen">Hide &ldquo;Seen&rdquo; in chats</span>
+            <span class="control-hint" id="hintHideSeen">Others won&rsquo;t see when you read their messages.</span>
+          </div>
+          <input type="checkbox" id="toggleHideSeen" class="switch-input" checked />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+
+        <label class="control-row" for="toggleBlockStoryView">
+          <div class="control-copy">
+            <span class="control-label" id="labelBlockStoryView">Anonymous Stories, Reels &amp; Profiles</span>
+            <span class="control-hint" id="hintBlockStoryView">Watch Stories, Reels &amp; profiles without showing up in viewer lists.</span>
+          </div>
+          <input type="checkbox" id="toggleBlockStoryView" class="switch-input" />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+
+        <label class="control-row" for="toggleBlockTyping">
+          <div class="control-copy">
+            <span class="control-label" id="labelBlockTyping">Hide typing indicator</span>
+            <span class="control-hint" id="hintBlockTyping">Others won&rsquo;t see &ldquo;is typing…&rdquo; while you compose messages.</span>
+          </div>
+          <input type="checkbox" id="toggleBlockTyping" class="switch-input" />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+
+        <label class="control-row" for="toggleBlockOnlineStatus">
+          <div class="control-copy">
+            <span class="control-label" id="labelBlockOnlineStatus">Hide online status</span>
+            <span class="control-hint" id="hintBlockOnlineStatus">Browse and read without broadcasting your active/online status.</span>
+          </div>
+          <input type="checkbox" id="toggleBlockOnlineStatus" class="switch-input" />
+          <span class="switch-track" aria-hidden="true"></span>
+        </label>
+      </div>
 
       <div class="sub-controls" id="subControlsGroup">
         <div class="sub-controls-head">
-          <span id="subControlsTitle">Additional options</span>
+          <span id="subControlsTitle">Messenger options</span>
           <span class="paused-badge" id="subControlsPaused" hidden>Paused</span>
         </div>
 
@@ -76,31 +110,16 @@
     <section class="notice-box" aria-label="Notes">
       <div class="notice-title" id="noticeTitle">Good to know</div>
       <ul class="notice-list">
-        <li id="noticeItem1">Reload Messenger tabs that were open before install.</li>
+        <li id="noticeItem1">Reload tabs that were open before installing BlockSeen.</li>
         <li id="noticeItem2">Leave or close an open unread chat before turning <em>Hide &ldquo;Seen&rdquo;</em> off.</li>
         <li id="noticeItem3">Replying or reacting in a chat may still mark it Seen.</li>
       </ul>
     </section>
 
-    <section class="coming-soon-box" aria-label="Coming soon">
-      <div class="coming-soon-head">
-        <span class="tag tag--rec" id="comingSoonBadge">Coming soon</span>
-        <span class="coming-soon-sub" id="comingSoonSub">Upcoming features &amp; platforms</span>
-      </div>
-      <div class="coming-soon-pills">
-        <span class="soon-pill" id="soonStory">Stories &amp; Reels</span>
-        <span class="soon-pill" id="soonTyping">Typing</span>
-        <span class="soon-pill" id="soonOnline">Online status</span>
-        <span class="soon-pill" id="soonProfile">Profile views</span>
-        <span class="soon-pill">Instagram</span>
-        <span class="soon-pill">TikTok</span>
-      </div>
-    </section>
-
     <details class="diagnostics" id="diagnosticsPanel">
       <summary class="diagnostics-summary">
         <span id="diagSummaryLabel">Local Diagnostics (Redacted)</span>
-        <span class="diag-total" id="diagTotalBadge">0 suppressed</span>
+        <span class="diag-total" id="diagTotalBadge">0 blocked</span>
       </summary>
       <div class="diagnostics-body">
         <div class="diag-grid" id="hookHealthGrid"></div>

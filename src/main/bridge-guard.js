@@ -91,25 +91,27 @@ function wrapPostMessagePrototype(proto, state) {
             return Reflect.get(target, prop, receiver);
         },
         apply(target, thisArg, args) {
-            if (!state.shouldBlockSeen() || state.isMessageRequestContext()) {
+            if (!state.shouldInterceptAny()) {
                 return Reflect.apply(target, thisArg, args);
             }
 
+            const policy = state.getInterceptionPolicy();
+            const sanitizeWithPolicy = (val, depth = 0) =>
+                sanitizeStructuredValue(val, depth, policy);
             const message = args[0];
             const transferOrOptions = args[1];
 
             // 1. Binary frame (`ArrayBuffer` / `Uint8Array`) over Worker/MessagePort
             if (extractBinaryDescriptor(message)) {
-                const binRes = sanitizeBinaryFrame(
-                    message,
-                    sanitizeStructuredValue,
-                );
+                const binRes = sanitizeBinaryFrame(message, sanitizeWithPolicy);
                 if (binRes.blockedAll) {
                     state.increment("bridgeMessagesBlocked");
+                    state.recordBlockedCategory?.(binRes.category);
                     return undefined;
                 }
                 if (binRes.changed) {
                     state.increment("bridgeMessagesSanitized");
+                    state.recordBlockedCategory?.(binRes.category);
                     return forwardWithSafeTransfer(
                         target,
                         thisArg,
@@ -121,7 +123,7 @@ function wrapPostMessagePrototype(proto, state) {
             }
 
             // 2. Structured JS object / array / JSON string over Worker/MessagePort
-            const structRes = sanitizeStructuredValue(message, 0);
+            const structRes = sanitizeWithPolicy(message, 0);
             if (structRes.blockedAll) {
                 // If original call carried MessagePort transferables (e.g. channel handshake),
                 // never drop a port-handshake message!
@@ -130,10 +132,12 @@ function wrapPostMessagePrototype(proto, state) {
                     return Reflect.apply(target, thisArg, args);
                 }
                 state.increment("bridgeMessagesBlocked");
+                state.recordBlockedCategory?.(structRes.category);
                 return undefined;
             }
             if (structRes.changed) {
                 state.increment("bridgeMessagesSanitized");
+                state.recordBlockedCategory?.(structRes.category);
                 return forwardWithSafeTransfer(
                     target,
                     thisArg,

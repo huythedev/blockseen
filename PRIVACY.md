@@ -22,14 +22,16 @@ BlockSeen operates entirely on-device within supported messaging tabs and frames
 - `https://www.facebook.com/*`
 - `https://web.facebook.com/*`
 - `https://www.fbsbx.com/*` (active only on `/maw_proxy_page`)
+- `https://*.instagram.com/*`
+- `https://*.tiktok.com/*`
 
-Within these pages, BlockSeen inspects outgoing read-receipt signals and focus events locally in memory solely to suppress outgoing "Seen" read receipts according to your toggle settings. Message contents and recipient/thread identifiers are never logged, persisted, or transmitted off-device.
+Within these pages, BlockSeen inspects outgoing read-receipt, story/reel/profile view, typing indicator, online presence, and focus signals locally in memory solely according to your toggle settings. Message contents and recipient/thread identifiers are never logged, persisted, or transmitted off-device.
 
 ## Local Storage Used
 
 BlockSeen uses Chrome's built-in storage APIs strictly on your device:
 
-- **`chrome.storage.local`:** Stores only three boolean user preferences: `hideSeen`, `focusGuard`, and `preserveLocalUnread`.
+- **`chrome.storage.local`:** Stores only six boolean user preferences: `hideSeen`, `blockStoryView`, `blockTyping`, `blockOnlineStatus`, `focusGuard`, and `preserveLocalUnread`.
 - **`chrome.storage.session`:** Stores ephemeral, redacted per-tab diagnostic counters (e.g., counts of suppressed read-receipt operations) and static hook/module status names for display in the popup. Any strings containing numeric identifiers (6+ digits) or message content are stripped before storage, and session data is automatically cleared when the browser closes.
 
 ## Permissions Justification
@@ -38,6 +40,8 @@ BlockSeen uses Chrome's built-in storage APIs strictly on your device:
 - **`https://*.messenger.com/*`:** Primary messaging surface where BlockSeen suppresses outgoing read receipts and displays accurate tab status in the toolbar badge and popup.
 - **`https://www.facebook.com/*` and `https://web.facebook.com/*`:** Secondary desktop messaging surfaces covering `/messages/*` and feed Messenger mini-chats (non-messaging routes keep native focus behavior).
 - **`https://www.fbsbx.com/*` (hooks active only on `/maw_proxy_page`):** Hosts Meta's cross-origin encrypted Messenger (MAW) proxy iframe used for end-to-end encrypted chats. The content script is injected on this host but exits immediately, installing no hooks and reading nothing, on every path other than `/maw_proxy_page`.
+- **`https://*.instagram.com/*`:** Enables optional anonymous DM reading, Story/Highlight/Reel viewing, typing indicator hiding, and online status hiding on Instagram Web.
+- **`https://*.tiktok.com/*`:** Enables optional anonymous DM reading, Story/Profile viewing, typing indicator hiding, and online status hiding on TikTok Web.
 
 ## Changes & Contact
 

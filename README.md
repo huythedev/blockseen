@@ -1,6 +1,6 @@
 # BlockSeen — Chrome Manifest V3 Messenger Seen Suppressor
 
-> **Current Build Status: `VERIFIED (BOUNDED)` (`v0.1.1`, verified `2026-12-02`)**  
+> **Current Build Status: `VERIFIED (BOUNDED)` (`v0.2.0`, Messenger/FB Seen verified `2026-12-02`)**  
 > Verified with live positive control + independent sender-side checks on `messenger.com` (standard & E2EE chats) and desktop `facebook.com` messaging, with `Window Focus Interception` both ON and OFF, and normal outgoing message sending (`Sending -> Sent`). Remaining untested edge cases (such as same-session account switching) are documented in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 BlockSeen is a minimal, privacy-focused Chrome Manifest V3 extension designed to let you open and read Messenger conversations—including end-to-end encrypted (`E2EE` / `MAW`) chats—without sending outgoing **"Seen"** read receipts, while preserving normal messaging, encrypted history hydration, delivery acknowledgements, media playback, and keyboard input.
@@ -13,7 +13,7 @@ BlockSeen is a minimal, privacy-focused Chrome Manifest V3 extension designed to
 Install directly from the Chrome Web Store: [BlockSeen — Hide Seen for Messenger](https://chromewebstore.google.com/detail/blockseen-%E2%80%94-hide-seen-for/nigkghhidkiliplpdbiddbjjdganhfja)
 
 ### Load Unpacked in Chrome (From Source)
-An unpacked build is compiled into `dist/` (and packaged at `releases/blockseen-v0.1.1-verified.zip` via `npm run package`):
+An unpacked build is compiled into `dist/` (and packaged at `releases/blockseen-v0.2.0-verified.zip` via `npm run package`):
 
 1. Open Google Chrome and navigate to `chrome://extensions`.
 2. Enable **Developer mode** (top-right toggle).
@@ -31,7 +31,7 @@ cd blockseen
 npm run build      # Rebuilds dist/ bundles and PNG icons from src/
 npm run validate   # Verifies MV3 manifest, minimal permissions, and privacy rules
 npm test           # Rebuilds dist/ and runs all 22 automated regression tests
-npm run package    # Builds, validates, and creates releases/blockseen-v0.1.1-verified.zip + .sha256
+npm run package    # Builds, validates, and creates releases/blockseen-v0.2.0-verified.zip + .sha256
 ```
 
 ---
@@ -44,7 +44,8 @@ npm run package    # Builds, validates, and creates releases/blockseen-v0.1.1-ve
 | `https://www.fbsbx.com/maw_proxy_page` (matched via `https://www.fbsbx.com/*`) | **Supported Subframe (Verified `2026-12-02`)** | Covers Meta's cross-origin encrypted MAW proxy iframe (`all_frames: true`). Non-MAW paths on `www.fbsbx.com` exit immediately with zero hooks installed. |
 | `https://www.facebook.com/*`, `https://web.facebook.com/*` | **Secondary Target (Verified `2026-12-02`)** | Covers `/messages/*` and feed Messenger mini-chats. Non-messaging routes (e.g. `/watch`) keep native focus so video players never stall. |
 | Message Requests (`/requests`, `folder=message_requests`) | **Native Bypass (Intentional)** | Keeps native focus and hydration untouched so pending/filtered message requests load reliably. |
-| `https://*.instagram.com/*`, `https://*.tiktok.com/*` | **Coming Soon** | Planned support for anonymous DM reading, Stories, Reels, profile views, typing indicators, and online status on Instagram & TikTok web. |
+| `https://*.instagram.com/*` | **Supported (`v0.2.0`)** | Anonymous DM read receipts, Stories/Highlights/Reels views, typing indicators, and online status via transport & Worker/MessagePort guards. |
+| `https://*.tiktok.com/*` | **Supported (`v0.2.0`)** | Anonymous DM read receipts, Stories & profile views, typing indicators, and online status on TikTok Web. |
 | `m.facebook.com`, `mbasic.facebook.com`, WhatsApp Web, Native Apps | **Unsupported** | Explicitly labelled **Unsupported** in popup UI. |
 
 ---

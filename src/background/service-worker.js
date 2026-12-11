@@ -18,6 +18,7 @@ import {
 } from "../shared/constants.js";
 import {
     deriveHonestStatus,
+    hasAnyProtectionEnabled,
     mergeFrameDiagnostics,
     normalizeSettings,
     sanitizeDiagnosticsSnapshot,
@@ -117,7 +118,7 @@ export function startServiceWorker(chromeApi = globalThis.chrome) {
         await hydrateFromSession();
         const settings = await getSettings();
 
-        if (!settings.hideSeen) {
+        if (!hasAnyProtectionEnabled(settings)) {
             await safeSetBadge(chromeApi, tabId, "OFF", BADGE_COLORS.neutral);
             return;
         }

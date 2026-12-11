@@ -16,7 +16,7 @@
       <a class="brand" href="./" aria-label="BlockSeen home">
         <img src="./assets/icon128.png" alt="" width="30" height="30" />
         <span>BlockSeen</span>
-        <small>v0.1.1</small>
+        <small>v0.2.0</small>
       </a>
       <nav class="nav" aria-label="Primary">
         <a data-i="p0" class="nav-opt" href="./">Product page</a>
@@ -69,15 +69,17 @@
             <li><code>https://www.facebook.com/*</code></li>
             <li><code>https://web.facebook.com/*</code></li>
             <li data-i="p15"><code>https://www.fbsbx.com/*</code> (active only on <code>/maw_proxy_page</code>)</li>
+            <li><code>https://*.instagram.com/*</code></li>
+            <li><code>https://*.tiktok.com/*</code></li>
           </ul>
-          <p data-i="p16">Within these pages, BlockSeen inspects outgoing read-receipt signals and focus events locally in memory solely to suppress outgoing &ldquo;Seen&rdquo; read receipts according to your toggle settings. Message contents and recipient/thread identifiers are never logged, persisted, or transmitted off-device.</p>
+          <p data-i="p16">Within these pages, BlockSeen inspects outgoing read-receipt, story/reel/profile view, typing indicator, online presence, and focus signals locally in memory solely according to your toggle settings. Message contents and recipient/thread identifiers are never logged, persisted, or transmitted off-device.</p>
         </section>
 
         <section id="local-storage">
           <h2 data-i="p17">3. Local storage used</h2>
           <p data-i="p18">BlockSeen uses Chrome&rsquo;s built-in storage APIs strictly on your device:</p>
           <ul>
-            <li data-i="p19"><strong><code>chrome.storage.local</code>:</strong> Stores only three boolean user preferences: <code>hideSeen</code>, <code>focusGuard</code>, and <code>preserveLocalUnread</code>.</li>
+            <li data-i="p19"><strong><code>chrome.storage.local</code>:</strong> Stores only six boolean user preferences: <code>hideSeen</code>, <code>blockStoryView</code>, <code>blockTyping</code>, <code>blockOnlineStatus</code>, <code>focusGuard</code>, and <code>preserveLocalUnread</code>.</li>
             <li data-i="p20"><strong><code>chrome.storage.session</code>:</strong> Stores ephemeral, redacted per-tab diagnostic counters (e.g., counts of suppressed read-receipt operations) and static hook/module status names for display in the popup. Any strings containing numeric identifiers (6+ digits) or message content are stripped before storage, and session data is automatically cleared when the browser closes.</li>
           </ul>
         </section>
@@ -103,6 +105,14 @@
                 <tr>
                   <td data-label="Permission / host scope"><code>https://www.fbsbx.com/*</code><br />(hooks active only on <code>/maw_proxy_page</code>)</td>
                   <td data-i="p27" data-label="Why it is needed">Hosts Meta&rsquo;s cross-origin encrypted Messenger (MAW) proxy iframe used for end-to-end encrypted chats. The content script is injected on this host but exits immediately, installing no hooks and reading nothing, on every path other than <code>/maw_proxy_page</code>.</td>
+                </tr>
+                <tr>
+                  <td data-label="Permission / host scope"><code>https://*.instagram.com/*</code></td>
+                  <td data-i="p35" data-label="Why it is needed">Enables optional anonymous DM reading, Story/Highlight/Reel viewing, typing indicator hiding, and online status hiding on Instagram Web.</td>
+                </tr>
+                <tr>
+                  <td data-label="Permission / host scope"><code>https://*.tiktok.com/*</code></td>
+                  <td data-i="p36" data-label="Why it is needed">Enables optional anonymous DM reading, Story/Profile viewing, typing indicator hiding, and online status hiding on TikTok Web.</td>
                 </tr>
               </tbody>
             </table>
