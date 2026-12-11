@@ -9,7 +9,10 @@ BlockSeen is a minimal, privacy-focused Chrome Manifest V3 extension designed to
 
 ## 1. Installation & Build Commands
 
-### Load Unpacked in Chrome (Ready Now)
+### Chrome Web Store (Recommended)
+Install directly from the Chrome Web Store: [BlockSeen — Hide Seen for Messenger](https://chromewebstore.google.com/detail/blockseen-%E2%80%94-hide-seen-for/nigkghhidkiliplpdbiddbjjdganhfja)
+
+### Load Unpacked in Chrome (From Source)
 An unpacked build is compiled into `dist/` (and packaged at `releases/blockseen-v0.1.1-verified.zip` via `npm run package`):
 
 1. Open Google Chrome and navigate to `chrome://extensions`.
@@ -41,7 +44,19 @@ npm run package    # Builds, validates, and creates releases/blockseen-v0.1.1-ve
 | `https://www.fbsbx.com/maw_proxy_page` (matched via `https://www.fbsbx.com/*`) | **Supported Subframe (Verified `2026-12-02`)** | Covers Meta's cross-origin encrypted MAW proxy iframe (`all_frames: true`). Non-MAW paths on `www.fbsbx.com` exit immediately with zero hooks installed. |
 | `https://www.facebook.com/*`, `https://web.facebook.com/*` | **Secondary Target (Verified `2026-12-02`)** | Covers `/messages/*` and feed Messenger mini-chats. Non-messaging routes (e.g. `/watch`) keep native focus so video players never stall. |
 | Message Requests (`/requests`, `folder=message_requests`) | **Native Bypass (Intentional)** | Keeps native focus and hydration untouched so pending/filtered message requests load reliably. |
-| `m.facebook.com`, `mbasic.facebook.com`, Instagram, WhatsApp Web, Native Apps | **Unsupported** | Explicitly labelled **Unsupported** in popup UI. |
+| `https://*.instagram.com/*`, `https://*.tiktok.com/*` | **Coming Soon** | Planned support for DM read receipts, story views, typing indicators, and online status on Instagram & TikTok web. |
+| `m.facebook.com`, `mbasic.facebook.com`, WhatsApp Web, Native Apps | **Unsupported** | Explicitly labelled **Unsupported** in popup UI. |
+
+---
+
+## 2.5 Roadmap (Coming Soon)
+
+The following privacy features and platforms are planned for upcoming releases (none of their permissions are requested yet in `v0.1.x`):
+
+- **Facebook Story View Block** — Watch Facebook Stories without showing up in the viewer list.
+- **Typing Indicator Block** — Hide outgoing "is typing…" indicators while preserving E2EE stability.
+- **Online Status Block** — Hide active/online presence status across supported platforms.
+- **Instagram & TikTok Support** — Expand BlockSeen's privacy controls to Instagram and TikTok web.
 
 ---
 
@@ -50,9 +65,9 @@ npm run package    # Builds, validates, and creates releases/blockseen-v0.1.1-ve
 - **Hide Seen (Read Receipts)** *(Default: ON)* — Master switch controlling all outgoing read-receipt interception layers. Persisted in `chrome.storage.local` and synced live across open tabs.
 - **Window Focus Interception** *(Default: ON)* — Reports `document.hasFocus() === false` and suppresses window/document-target focus events on conversation routes while keeping `document.visibilityState === "visible"` and preserving element-level `focusin` on the message composer so typing, IME, scrolling, history loading, and media playback work normally. Separately toggleable so focus behavior can be tested independently.
 - **Keep Local Unread Dot (Optional)** *(Default: OFF)* — Separately guards local UI automatic-read callbacks (`useMWPSafelyMarkThreadAsRead`, `useMAWMarkThreadAsRead`, and Facebook `useMWV2SendOpenMessage*`). **Local unread dots and sender-visible `Seen` receipts are independent**: a disappearing local blue dot when this option is OFF does *not* mean the sender received `Seen`.
-- **Intentionally Excluded in v1:**
+- **Not Yet Shipped in `v0.1.x`:**
   - **No per-chat *"Let Seen through for this chat"*:** Omitted to avoid a documented E2EE proxy-frame race where `www.fbsbx.com/maw_proxy_page` lacks the thread ID in its URL and rapid chat switching (`<100ms`) can leak `Seen` to the next chat.
-  - **No story, presence, or typing-blocking features:** Keeps `MAWBridgeTypingIndicatorSenderId` and encrypted chat hydration 100% native.
+  - **Story view, typing indicator, and online status blocking:** Planned as opt-in features in upcoming releases (see **Roadmap** above) once verified without impacting `MAWBridgeTypingIndicatorSenderId` or encrypted chat hydration.
 
 ### Reload Requirements & Disabling Protection While an Unread Chat Is Open
 1. **Initial Tab Reload:** Tabs opened *before* BlockSeen was installed or reloaded in `chrome://extensions` show **`Reload tab required` (`RLD`)** and must be refreshed once so `document_start` hooks wrap `window.__d`, `MessagePort`, and `WebSocket` prior to app boot. Subsequent toggle changes apply **immediately without reloading**.

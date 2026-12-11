@@ -199,6 +199,15 @@ td code { display: inline-block; margin: 0.1rem 0; overflow-wrap: break-word; wo
 .note h3 { font-size: 1rem; }
 .note p { margin: 0; font-size: 0.95rem; color: var(--warn-text); }
 
+.roadmap { margin-top: 2rem; }
+.roadmap-head { margin-bottom: 1rem; }
+.roadmap-head h3 { font-size: 1.25rem; margin: 0 0 0.25rem; }
+.roadmap-head p { margin: 0; color: var(--muted); font-size: 0.96rem; }
+.roadmap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.card--soon { border-style: dashed; }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.4rem; }
+.card-top h4 { margin: 0; font-size: 1.03rem; font-weight: 700; }
+
 .privacy-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1.5rem; align-items: center; padding: 1.8rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 .privacy-box p { color: var(--muted); }
 .perms { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
@@ -246,7 +255,7 @@ td code { display: inline-block; margin: 0.1rem 0; overflow-wrap: break-word; wo
   .nav .tool { min-width: 2.15rem; width: 2.15rem; height: 2.15rem; padding: 0; }
   .brand small { display: none; }
   .nav-opt { display: none; }
-  .card-grid, .notes { grid-template-columns: minmax(0, 1fr); }
+  .card-grid, .notes, .roadmap-grid { grid-template-columns: minmax(0, 1fr); }
   table, thead, tbody, tr, th, td { display: block; }
   thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   tr { padding: 0.8rem 1rem; border-bottom: 1px solid var(--line); }

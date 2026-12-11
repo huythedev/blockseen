@@ -85,6 +85,11 @@ const COPY = {
         noticeItem1: "Reload Messenger tabs that were open before install.",
         noticeItem2: 'Leave or close an open unread chat before turning Hide "Seen" off.',
         noticeItem3: "Replying or reacting in a chat may still mark it Seen.",
+        comingSoonBadge: "Coming soon",
+        comingSoonSub: "Upcoming features & platforms",
+        soonStory: "FB Stories",
+        soonTyping: "Typing",
+        soonOnline: "Online status",
         diagSummary: "Local Diagnostics (Redacted)",
         diagModulesTitle: "Observed / Hooked Modules",
         diagEmptyModules: "None observed on this tab yet",
@@ -140,6 +145,11 @@ const COPY = {
         noticeItem1: "Tải lại các tab Messenger đã mở sẵn trước khi cài tiện ích.",
         noticeItem2: 'Đóng hoặc thoát đoạn chat chưa đọc trước khi tắt Ẩn "Đã xem".',
         noticeItem3: "Trả lời hoặc thả cảm xúc trong chat vẫn có thể báo Đã xem.",
+        comingSoonBadge: "Sắp ra mắt",
+        comingSoonSub: "Tính năng & nền tảng sắp hỗ trợ",
+        soonStory: "Story Facebook",
+        soonTyping: "Đang gõ",
+        soonOnline: "Trạng thái Online",
         diagSummary: "Chẩn đoán cục bộ (đã ẩn danh)",
         diagModulesTitle: "Module đã phát hiện / gắn hook",
         diagEmptyModules: "Chưa ghi nhận trên tab này",
@@ -277,6 +287,11 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
     const elNotice1 = doc.getElementById("noticeItem1");
     const elNotice2 = doc.getElementById("noticeItem2");
     const elNotice3 = doc.getElementById("noticeItem3");
+    const elComingSoonBadge = doc.getElementById("comingSoonBadge");
+    const elComingSoonSub = doc.getElementById("comingSoonSub");
+    const elSoonStory = doc.getElementById("soonStory");
+    const elSoonTyping = doc.getElementById("soonTyping");
+    const elSoonOnline = doc.getElementById("soonOnline");
 
     const elDiagSummary = doc.getElementById("diagSummaryLabel");
     const elDiagModulesTitle = doc.getElementById("diagModulesTitle");
@@ -390,6 +405,11 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
         if (elNotice1) elNotice1.textContent = t.noticeItem1;
         if (elNotice2) elNotice2.textContent = t.noticeItem2;
         if (elNotice3) elNotice3.textContent = t.noticeItem3;
+        if (elComingSoonBadge) elComingSoonBadge.textContent = t.comingSoonBadge;
+        if (elComingSoonSub) elComingSoonSub.textContent = t.comingSoonSub;
+        if (elSoonStory) elSoonStory.textContent = t.soonStory;
+        if (elSoonTyping) elSoonTyping.textContent = t.soonTyping;
+        if (elSoonOnline) elSoonOnline.textContent = t.soonOnline;
         if (elDiagSummary) elDiagSummary.textContent = t.diagSummary;
         if (elDiagModulesTitle) elDiagModulesTitle.textContent = t.diagModulesTitle;
         if (btnRefresh) btnRefresh.textContent = t.diagRefresh;
