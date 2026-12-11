@@ -49,6 +49,29 @@ export const RUNTIME_MESSAGE_TYPES = Object.freeze({
     RESET_TAB_COUNTERS: "BLOCKSEEN_RESET_TAB_COUNTERS",
 });
 
+export const DEFAULT_PLATFORM_SETTINGS = Object.freeze({
+    facebook: Object.freeze({
+        hideSeen: true,
+        blockStoryView: false,
+        blockTyping: false,
+        blockOnlineStatus: false,
+        focusGuard: true,
+        preserveLocalUnread: false,
+    }),
+    instagram: Object.freeze({
+        hideSeen: true,
+        blockStoryView: false,
+        blockTyping: false,
+        blockOnlineStatus: false,
+    }),
+    tiktok: Object.freeze({
+        hideSeen: true,
+        blockStoryView: false,
+        blockTyping: false,
+        blockOnlineStatus: false,
+    }),
+});
+
 export const DEFAULT_SETTINGS = Object.freeze({
     hideSeen: true,
     blockStoryView: false,
@@ -56,6 +79,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
     blockOnlineStatus: false,
     focusGuard: true,
     preserveLocalUnread: false,
+    platforms: DEFAULT_PLATFORM_SETTINGS,
 });
 
 export const COUNTER_KEYS = Object.freeze([

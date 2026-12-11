@@ -15,18 +15,9 @@
  "i10": "<strong>0</strong> máy chủ bên ngoài",
  "i11": "<strong>0</strong> thư viện npm",
  "i12": "Giấy phép <strong>MIT</strong>",
- "i13": "Popup trên thanh công cụ (hỗ trợ EN/VI &amp; Sáng/Tối)",
+ "i13": "Popup trên thanh công cụ (tách riêng FB · IG · TikTok · EN/VI · Sáng/Tối)",
  "d0": "Đang bảo vệ (đã xác minh)",
- "d1": "Trạng thái Đã xem đang được chặn gửi đi trên Messenger.com (E2EE).",
- "d2": "Ẩn trạng thái &ldquo;Đã xem&rdquo;",
- "d3": "<strong class=\"h-on\">Đang bật:</strong> Người khác sẽ không biết bạn đã đọc tin nhắn (cả chat thường &amp; mã hóa).",
- "d4": "Tùy chọn bổ sung",
- "d5": "Ẩn trạng thái đang xem cửa sổ",
- "d6": "Khuyên dùng",
- "d7": "<strong class=\"h-on\">Đang bật:</strong> Ngăn Messenger biết bạn đang mở cửa sổ chat. Gõ tin và xem video vẫn bình thường.",
- "d8": "Giữ chấm xanh chưa đọc",
- "d9": "Tùy chọn",
- "d10": "<strong class=\"h-off\">Đang tắt:</strong> Xóa chấm chưa đọc trên máy bạn như bình thường. Người gửi vẫn không thấy &ldquo;Đã xem&rdquo;.",
+ "d1": "Các lớp bảo vệ quyền riêng tư đã được kích hoạt trên Messenger.com (E2EE).",
  "d11": "Chẩn đoán cục bộ (đã ẩn danh)",
  "d12": "Đã chặn 4 tín hiệu",
  "i14": "Thiết kế cẩn trọng cho quyền riêng tư nhắn tin",
@@ -171,6 +162,47 @@
   var SVG_SUN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
   var SVG_MOON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 
+  var DEMO_COPY = {
+    en: {
+      count: "2/4 active",
+      facebook: ["Facebook & Messenger", 'Hide "Seen" in chats', '<strong class="h-on">ON:</strong> Others won\'t see when you read Messenger &amp; FB chats (standard &amp; E2EE).', "Anonymous Stories & Reels", '<strong class="h-on">ON:</strong> Watch Facebook Stories &amp; Reels without appearing in viewer lists.', "Hide typing indicator", '<strong class="h-off">OFF:</strong> Others can see "is typing…" normally while you type.', "Hide online status", '<strong class="h-off">OFF:</strong> Your active green dot &amp; online status work normally.'],
+      instagram: ["Instagram", 'Hide "Seen" in DMs', '<strong class="h-on">ON:</strong> Read Instagram Direct messages without sending Seen receipts.', "Anonymous Stories, Highlights & Reels", '<strong class="h-on">ON:</strong> Watch Instagram Stories, Highlights &amp; Reels without leaving a view.', "Hide typing indicator", '<strong class="h-off">OFF:</strong> Others can see when you are typing in Instagram DMs.', "Hide active status", '<strong class="h-off">OFF:</strong> Your Instagram active status is reported normally.'],
+      tiktok: ["TikTok", 'Hide "Seen" in DMs', '<strong class="h-on">ON:</strong> Read TikTok Direct messages without sending read receipts.', "Anonymous Stories & Profile views", '<strong class="h-on">ON:</strong> View TikTok Stories &amp; profiles without triggering view history.', "Hide typing indicator", '<strong class="h-off">OFF:</strong> Others can see when you are typing in TikTok DMs.', "Hide online status", '<strong class="h-off">OFF:</strong> Your TikTok online status is reported normally.'],
+    },
+    vi: {
+      count: "Bật 2/4",
+      facebook: ["Facebook & Messenger", 'Ẩn "Đã xem" tin nhắn', '<strong class="h-on">Đang bật:</strong> Người khác không biết bạn đã đọc chat Messenger &amp; FB (thường &amp; E2EE).', "Xem Story & Reels ẩn danh", '<strong class="h-on">Đang bật:</strong> Xem Story &amp; Reels Facebook mà không hiện tên trong danh sách đã xem.', "Ẩn trạng thái đang gõ", '<strong class="h-off">Đang tắt:</strong> Người khác vẫn thấy "đang nhập…" như bình thường.', "Ẩn trạng thái Online", '<strong class="h-off">Đang tắt:</strong> Trạng thái Online của bạn hiển thị như bình thường.'],
+      instagram: ["Instagram", 'Ẩn "Đã xem" tin nhắn DM', '<strong class="h-on">Đang bật:</strong> Đọc tin nhắn Instagram Direct mà không gửi trạng thái Đã xem.', "Xem Story, Tin nổi bật & Reels ẩn danh", '<strong class="h-on">Đang bật:</strong> Xem Story, Tin nổi bật &amp; Reels Instagram không để lại lượt xem.', "Ẩn trạng thái đang gõ", '<strong class="h-off">Đang tắt:</strong> Người khác vẫn thấy khi bạn đang nhập trong Instagram DM.', "Ẩn trạng thái hoạt động", '<strong class="h-off">Đang tắt:</strong> Trạng thái hoạt động Instagram hiển thị bình thường.'],
+      tiktok: ["TikTok", 'Ẩn "Đã xem" tin nhắn DM', '<strong class="h-on">Đang bật:</strong> Đọc tin nhắn TikTok Direct mà không gửi xác nhận đã đọc.', "Xem Story & Trang cá nhân ẩn danh", '<strong class="h-on">Đang bật:</strong> Xem Story &amp; lướt trang cá nhân TikTok không lưu lịch sử lượt xem.', "Ẩn trạng thái đang gõ", '<strong class="h-off">Đang tắt:</strong> Người khác vẫn thấy khi bạn đang nhập trong TikTok DM.', "Ẩn trạng thái Online", '<strong class="h-off">Đang tắt:</strong> Trạng thái Online trên TikTok hiển thị bình thường.'],
+    },
+  };
+  var demoTab = "facebook";
+  var demoTabs = Array.prototype.slice.call(document.querySelectorAll("[data-demo-tab]"));
+  function renderDemoTab() {
+    if (!demoTabs.length) return;
+    var pack = DEMO_COPY[lang === "vi" ? "vi" : "en"];
+    var d = pack[demoTab] || pack.facebook;
+    demoTabs.forEach(function (b) {
+      var active = b.getAttribute("data-demo-tab") === demoTab;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    var setT = function (id, txt) { var el = document.getElementById(id); if (el) el.textContent = txt; };
+    var setH = function (id, html) { var el = document.getElementById(id); if (el) el.innerHTML = html; };
+    setT("demoCardTitle", d[0]);
+    setT("demoCardCount", pack.count);
+    setT("demoRow1Title", d[1]); setH("demoRow1Hint", d[2]);
+    setT("demoRow2Title", d[3]); setH("demoRow2Hint", d[4]);
+    setT("demoRow3Title", d[5]); setH("demoRow3Hint", d[6]);
+    setT("demoRow4Title", d[7]); setH("demoRow4Hint", d[8]);
+  }
+  demoTabs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      demoTab = b.getAttribute("data-demo-tab") || "facebook";
+      renderDemoTab();
+    });
+  });
+
   var lang;
   function setLang(l, save) {
     lang = l;
@@ -187,6 +219,7 @@
     if (demoLangIcon) {
       demoLangIcon.innerHTML = l === "vi" ? SVG_FLAG_EN.replace("site-uk", "demo-uk") : SVG_FLAG_VN;
     }
+    renderDemoTab();
     refreshTheme();
     if (save) put("bs-lang", l);
   }

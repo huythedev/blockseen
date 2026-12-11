@@ -79,7 +79,7 @@
           <h2 data-i="p17">3. Local storage used</h2>
           <p data-i="p18">BlockSeen uses Chrome&rsquo;s built-in storage APIs strictly on your device:</p>
           <ul>
-            <li data-i="p19"><strong><code>chrome.storage.local</code>:</strong> Stores only six boolean user preferences: <code>hideSeen</code>, <code>blockStoryView</code>, <code>blockTyping</code>, <code>blockOnlineStatus</code>, <code>focusGuard</code>, and <code>preserveLocalUnread</code>.</li>
+            <li data-i="p19"><strong><code>chrome.storage.local</code>:</strong> Stores only local per-platform boolean user preferences (<code>facebook</code>, <code>instagram</code>, <code>tiktok</code>: <code>hideSeen</code>, <code>blockStoryView</code>, <code>blockTyping</code>, <code>blockOnlineStatus</code>, plus Messenger <code>focusGuard</code> and <code>preserveLocalUnread</code>).</li>
             <li data-i="p20"><strong><code>chrome.storage.session</code>:</strong> Stores ephemeral, redacted per-tab diagnostic counters (e.g., counts of suppressed read-receipt operations) and static hook/module status names for display in the popup. Any strings containing numeric identifiers (6+ digits) or message content are stripped before storage, and session data is automatically cleared when the browser closes.</li>
           </ul>
         </section>

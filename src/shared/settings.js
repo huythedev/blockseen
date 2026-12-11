@@ -11,6 +11,7 @@
 
 import {
     COUNTER_KEYS,
+    DEFAULT_PLATFORM_SETTINGS,
     DEFAULT_SETTINGS,
     DIAGNOSTIC_SCHEMA_VERSION,
     EXTENSION_VERSION,
@@ -31,40 +32,91 @@ const ALLOWED_SURFACES = new Set([
     "unsupported",
 ]);
 
+export function platformKeyForSurface(surfaceId) {
+    if (surfaceId === "instagram") return "instagram";
+    if (surfaceId === "tiktok") return "tiktok";
+    return "facebook";
+}
+
+function normalizePlatformSlice(rawSlice, defaults, fallbackFlat = null, includeMessengerExtras = false) {
+    const src = rawSlice && typeof rawSlice === "object" ? rawSlice : {};
+    const fb = fallbackFlat && typeof fallbackFlat === "object" ? fallbackFlat : {};
+    const pick = (key) => {
+        if (typeof src[key] === "boolean") return src[key];
+        if (typeof fb[key] === "boolean") return fb[key];
+        return defaults[key];
+    };
+    const out = {
+        hideSeen: pick("hideSeen"),
+        blockStoryView: pick("blockStoryView"),
+        blockTyping: pick("blockTyping"),
+        blockOnlineStatus: pick("blockOnlineStatus"),
+    };
+    if (includeMessengerExtras) {
+        out.focusGuard = pick("focusGuard");
+        out.preserveLocalUnread = pick("preserveLocalUnread");
+    }
+    return out;
+}
+
 export function normalizeSettings(input) {
     const src = input && typeof input === "object" ? input : {};
+    const hasPlatforms = Boolean(src.platforms && typeof src.platforms === "object");
+    const rawPlatforms = hasPlatforms ? src.platforms : {};
+
+    // When legacy flat keys are provided without `platforms`, seed all 3 platforms from them.
+    const flatFallback = hasPlatforms ? null : src;
+
+    const facebook = normalizePlatformSlice(
+        rawPlatforms.facebook,
+        DEFAULT_PLATFORM_SETTINGS.facebook,
+        flatFallback,
+        true,
+    );
+    const instagram = normalizePlatformSlice(
+        rawPlatforms.instagram,
+        DEFAULT_PLATFORM_SETTINGS.instagram,
+        flatFallback,
+        false,
+    );
+    const tiktok = normalizePlatformSlice(
+        rawPlatforms.tiktok,
+        DEFAULT_PLATFORM_SETTINGS.tiktok,
+        flatFallback,
+        false,
+    );
+
     return {
-        hideSeen:
-            typeof src.hideSeen === "boolean"
-                ? src.hideSeen
-                : DEFAULT_SETTINGS.hideSeen,
-        blockStoryView:
-            typeof src.blockStoryView === "boolean"
-                ? src.blockStoryView
-                : DEFAULT_SETTINGS.blockStoryView,
-        blockTyping:
-            typeof src.blockTyping === "boolean"
-                ? src.blockTyping
-                : DEFAULT_SETTINGS.blockTyping,
-        blockOnlineStatus:
-            typeof src.blockOnlineStatus === "boolean"
-                ? src.blockOnlineStatus
-                : DEFAULT_SETTINGS.blockOnlineStatus,
-        focusGuard:
-            typeof src.focusGuard === "boolean"
-                ? src.focusGuard
-                : DEFAULT_SETTINGS.focusGuard,
-        preserveLocalUnread:
-            typeof src.preserveLocalUnread === "boolean"
-                ? src.preserveLocalUnread
-                : DEFAULT_SETTINGS.preserveLocalUnread,
+        hideSeen: facebook.hideSeen,
+        blockStoryView: facebook.blockStoryView,
+        blockTyping: facebook.blockTyping,
+        blockOnlineStatus: facebook.blockOnlineStatus,
+        focusGuard: facebook.focusGuard,
+        preserveLocalUnread: facebook.preserveLocalUnread,
+        platforms: {
+            facebook,
+            instagram,
+            tiktok,
+        },
     };
 }
 
-export function hasAnyProtectionEnabled(settings) {
+export function getPlatformSettings(settings, surfaceId = "messenger") {
+    const normalized = normalizeSettings(settings);
+    return normalized.platforms[platformKeyForSurface(surfaceId)];
+}
+
+export function hasAnyProtectionEnabled(settings, surfaceId = null) {
     const s = normalizeSettings(settings);
-    return Boolean(
-        s.hideSeen || s.blockStoryView || s.blockTyping || s.blockOnlineStatus,
+    if (surfaceId) {
+        const ps = s.platforms[platformKeyForSurface(surfaceId)];
+        return Boolean(
+            ps.hideSeen || ps.blockStoryView || ps.blockTyping || ps.blockOnlineStatus,
+        );
+    }
+    return Object.values(s.platforms).some(
+        (ps) =>
+            ps.hideSeen || ps.blockStoryView || ps.blockTyping || ps.blockOnlineStatus,
     );
 }
 
@@ -226,12 +278,13 @@ export function deriveHonestStatus({
     buildVerification,
 }) {
     const normalized = normalizeSettings(settings);
-    if (!hasAnyProtectionEnabled(normalized)) {
+    const activeSurfaceId = tabSurface?.supported ? tabSurface.id : null;
+    if (!hasAnyProtectionEnabled(normalized, activeSurfaceId)) {
         return {
             code: "DISABLED",
             badgeText: "OFF",
             title: "Disabled",
-            detail: "All BlockSeen privacy shields are turned off. Sites behave normally.",
+            detail: "All BlockSeen privacy shields are turned off for this platform.",
             tone: "neutral",
         };
     }

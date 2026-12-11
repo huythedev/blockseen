@@ -31,7 +31,7 @@ Within these pages, BlockSeen inspects outgoing read-receipt, story/reel/profile
 
 BlockSeen uses Chrome's built-in storage APIs strictly on your device:
 
-- **`chrome.storage.local`:** Stores only six boolean user preferences: `hideSeen`, `blockStoryView`, `blockTyping`, `blockOnlineStatus`, `focusGuard`, and `preserveLocalUnread`.
+- **`chrome.storage.local`:** Stores only local per-platform boolean user preferences (`facebook`, `instagram`, `tiktok`: `hideSeen`, `blockStoryView`, `blockTyping`, `blockOnlineStatus`, plus Messenger `focusGuard` and `preserveLocalUnread`).
 - **`chrome.storage.session`:** Stores ephemeral, redacted per-tab diagnostic counters (e.g., counts of suppressed read-receipt operations) and static hook/module status names for display in the popup. Any strings containing numeric identifiers (6+ digits) or message content are stripped before storage, and session data is automatically cleared when the browser closes.
 
 ## Permissions Justification

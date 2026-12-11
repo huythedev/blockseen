@@ -118,11 +118,6 @@ export function startServiceWorker(chromeApi = globalThis.chrome) {
         await hydrateFromSession();
         const settings = await getSettings();
 
-        if (!hasAnyProtectionEnabled(settings)) {
-            await safeSetBadge(chromeApi, tabId, "OFF", BADGE_COLORS.neutral);
-            return;
-        }
-
         let url = tabUrlHint;
         if (!url && Number.isInteger(tabId) && chromeApi.tabs?.get) {
             try {
@@ -148,6 +143,11 @@ export function startServiceWorker(chromeApi = globalThis.chrome) {
                 supported: true,
                 label: "Facebook Messaging",
             };
+        }
+
+        if (!hasAnyProtectionEnabled(settings, surface.supported ? surface.id : null)) {
+            await safeSetBadge(chromeApi, tabId, "OFF", BADGE_COLORS.neutral);
+            return;
         }
 
         const status = deriveHonestStatus({

@@ -1,10 +1,9 @@
 /**
  * Extension Popup UI Controller.
  *
- * Displays honest verification state, plain-language ON/OFF option
- * explanations for all privacy shields (Seen, Stories/Reels/Profiles,
- * Typing, Online status), EN/VI localization, light/dark theme switching,
- * and local redacted diagnostics without ever touching private message contents.
+ * Features dedicated platform tabs (Facebook/Messenger, Instagram, TikTok)
+ * with independent per-platform privacy shields, plain-language ON/OFF hints,
+ * EN/VI localization, light/dark theme switching, and redacted local diagnostics.
  */
 
 import {
@@ -14,7 +13,10 @@ import {
     RUNTIME_MESSAGE_TYPES,
     STORAGE_KEYS,
 } from "../shared/constants.js";
-import { normalizeSettings } from "../shared/settings.js";
+import {
+    normalizeSettings,
+    platformKeyForSurface,
+} from "../shared/settings.js";
 
 const PREF_LANG_KEY = "bs-popup-lang";
 const PREF_THEME_KEY = "bs-popup-theme";
@@ -62,22 +64,57 @@ const COPY = {
         themeToDark: "Switch to dark mode",
         errTitle: "Unable to read extension state",
         errDetail: "Try closing and reopening the popup.",
-        shieldsGroupTitle: "Privacy shields",
         stateOn: "ON:",
         stateOff: "OFF:",
-        labelHideSeen: 'Hide "Seen" in chats',
-        hintHideSeenOn: "Others won't see when you read their messages (regular & encrypted chats).",
-        hintHideSeenOff: "Read receipts are sent normally when you open messages.",
-        labelBlockStoryView: "Anonymous Stories, Reels & Profiles",
-        hintStoryOn: "Watch Stories, Reels & profiles without appearing in viewer lists.",
-        hintStoryOff: "Your views on Stories, Reels & profiles are recorded normally.",
-        labelBlockTyping: "Hide typing indicator",
-        hintTypingOn: 'Others won\'t see "is typing…" while you write a message.',
-        hintTypingOff: 'Others can see "is typing…" normally while you type.',
-        labelBlockOnlineStatus: "Hide online status",
-        hintOnlineOn: "Suppresses outgoing active/online presence pings.",
-        hintOnlineOff: "Your active/online status is reported normally.",
-        subControlsTitle: "Messenger options",
+        activeCount: (n) => `${n}/4 active`,
+        platforms: {
+            facebook: {
+                title: "Facebook & Messenger",
+                seenLabel: 'Hide "Seen" in chats',
+                seenOn: "Others won't see when you read Messenger & FB chats (standard & E2EE).",
+                seenOff: "Messenger sends read receipts normally when you open chats.",
+                storyLabel: "Anonymous Stories & Reels",
+                storyOn: "Watch Facebook Stories & Reels without appearing in viewer lists.",
+                storyOff: "Your Facebook Story & Reel views are recorded normally.",
+                typingLabel: "Hide typing indicator",
+                typingOn: 'Others won\'t see "is typing…" while you write in Messenger.',
+                typingOff: 'Others can see "is typing…" normally while you type.',
+                onlineLabel: "Hide online status",
+                onlineOn: "Suppresses outgoing active/online presence pings on FB & Messenger.",
+                onlineOff: "Your active green dot & online status work normally.",
+            },
+            instagram: {
+                title: "Instagram",
+                seenLabel: 'Hide "Seen" in DMs',
+                seenOn: "Read Instagram Direct messages without sending Seen receipts.",
+                seenOff: "Instagram DMs mark messages Seen normally when opened.",
+                storyLabel: "Anonymous Stories, Highlights & Reels",
+                storyOn: "Watch Instagram Stories, Highlights & Reels without leaving a view.",
+                storyOff: "Your Instagram Story & Reel views are recorded normally.",
+                typingLabel: "Hide typing indicator",
+                typingOn: 'Others won\'t see "typing…" in Instagram Direct chats.',
+                typingOff: 'Others can see when you are typing in Instagram DMs.',
+                onlineLabel: "Hide active status",
+                onlineOn: "Blocks outgoing co-presence & active status pings on Instagram.",
+                onlineOff: "Your Instagram active status is reported normally.",
+            },
+            tiktok: {
+                title: "TikTok",
+                seenLabel: 'Hide "Seen" in DMs',
+                seenOn: "Read TikTok Direct messages without sending read receipts.",
+                seenOff: "TikTok DMs mark messages as read normally.",
+                storyLabel: "Anonymous Stories & Profile views",
+                storyOn: "View TikTok Stories & profiles without triggering view history.",
+                storyOff: "Your TikTok Story & profile views are recorded normally.",
+                typingLabel: "Hide typing indicator",
+                typingOn: 'Others won\'t see "typing…" while you compose TikTok DMs.',
+                typingOff: 'Others can see when you are typing in TikTok DMs.',
+                onlineLabel: "Hide online status",
+                onlineOn: "Suppresses outgoing online status heartbeats on TikTok Web.",
+                onlineOff: "Your TikTok online status is reported normally.",
+            },
+        },
+        subControlsTitle: "Messenger advanced options",
         subControlsPaused: "Paused",
         labelFocusGuard: "Hide active window focus",
         tagRecommended: "Recommended",
@@ -88,10 +125,8 @@ const COPY = {
         tagOptional: "Optional",
         hintPreserveUnreadOn: "Keeps the blue unread dot & bold text on your own screen after reading.",
         hintPreserveUnreadOff: 'Clears the unread dot on your screen as usual. Others still don\'t see "Seen".',
-        noticeTitle: "Good to know",
-        noticeItem1: "Reload tabs that were open before installing BlockSeen.",
-        noticeItem2: 'Leave or close an open unread chat before turning Hide "Seen" off.',
-        noticeItem3: "Replying or reacting in a chat may still mark it Seen.",
+        noticePrefix: "Tip:",
+        noticeText: ' Reload tabs opened before install. Close unread chats before turning Hide "Seen" off; replying may still imply Seen.',
         diagSummary: "Local Diagnostics (Redacted)",
         diagModulesTitle: "Observed / Hooked Modules",
         diagEmptyModules: "None observed on this tab yet",
@@ -128,22 +163,57 @@ const COPY = {
         themeToDark: "Chuyển sang giao diện tối",
         errTitle: "Không thể đọc trạng thái tiện ích",
         errDetail: "Hãy thử đóng và mở lại popup.",
-        shieldsGroupTitle: "Lớp bảo vệ quyền riêng tư",
         stateOn: "Đang bật:",
         stateOff: "Đang tắt:",
-        labelHideSeen: 'Ẩn "Đã xem" trong tin nhắn',
-        hintHideSeenOn: "Người khác sẽ không biết bạn đã đọc tin nhắn (cả chat thường & mã hóa).",
-        hintHideSeenOff: "Trạng thái Đã xem sẽ được gửi đi như bình thường.",
-        labelBlockStoryView: "Xem Story, Reels & Trang cá nhân ẩn danh",
-        hintStoryOn: "Xem Story, Reels & trang cá nhân mà không hiện tên trong danh sách đã xem.",
-        hintStoryOff: "Lượt xem Story, Reels & trang cá nhân được ghi nhận như bình thường.",
-        labelBlockTyping: "Ẩn trạng thái đang gõ",
-        hintTypingOn: 'Người khác sẽ không thấy "đang nhập…" khi bạn soạn tin nhắn.',
-        hintTypingOff: 'Người khác vẫn thấy "đang nhập…" như bình thường.',
-        labelBlockOnlineStatus: "Ẩn trạng thái Online",
-        hintOnlineOn: "Chặn gửi tín hiệu đang hoạt động / Online ra ngoài.",
-        hintOnlineOff: "Trạng thái Online của bạn hiển thị như bình thường.",
-        subControlsTitle: "Tùy chọn riêng Messenger",
+        activeCount: (n) => `Bật ${n}/4`,
+        platforms: {
+            facebook: {
+                title: "Facebook & Messenger",
+                seenLabel: 'Ẩn "Đã xem" tin nhắn',
+                seenOn: "Người khác không biết bạn đã đọc chat Messenger & FB (thường & E2EE).",
+                seenOff: "Messenger gửi trạng thái Đã xem như bình thường.",
+                storyLabel: "Xem Story & Reels ẩn danh",
+                storyOn: "Xem Story & Reels Facebook mà không hiện tên trong danh sách đã xem.",
+                storyOff: "Lượt xem Story & Reels Facebook được ghi nhận bình thường.",
+                typingLabel: "Ẩn trạng thái đang gõ",
+                typingOn: 'Người khác không thấy "đang nhập…" khi bạn soạn tin Messenger.',
+                typingOff: 'Người khác vẫn thấy "đang nhập…" như bình thường.',
+                onlineLabel: "Ẩn trạng thái Online",
+                onlineOn: "Chặn gửi tín hiệu đang hoạt động / chấm xanh trên FB & Messenger.",
+                onlineOff: "Trạng thái Online của bạn hiển thị như bình thường.",
+            },
+            instagram: {
+                title: "Instagram",
+                seenLabel: 'Ẩn "Đã xem" tin nhắn DM',
+                seenOn: "Đọc tin nhắn Instagram Direct mà không gửi trạng thái Đã xem.",
+                seenOff: "Tin nhắn Instagram DM báo Đã xem như bình thường.",
+                storyLabel: "Xem Story, Tin nổi bật & Reels ẩn danh",
+                storyOn: "Xem Story, Tin nổi bật & Reels Instagram không để lại lượt xem.",
+                storyOff: "Lượt xem Story & Reels Instagram được ghi nhận bình thường.",
+                typingLabel: "Ẩn trạng thái đang gõ",
+                typingOn: 'Người khác không thấy "đang nhập…" trong Instagram DM.',
+                typingOff: "Người khác vẫn thấy khi bạn đang nhập trong Instagram DM.",
+                onlineLabel: "Ẩn trạng thái hoạt động",
+                onlineOn: "Chặn tín hiệu đang hoạt động (co-presence) trên Instagram.",
+                onlineOff: "Trạng thái hoạt động Instagram hiển thị bình thường.",
+            },
+            tiktok: {
+                title: "TikTok",
+                seenLabel: 'Ẩn "Đã xem" tin nhắn DM',
+                seenOn: "Đọc tin nhắn TikTok Direct mà không gửi xác nhận đã đọc.",
+                seenOff: "Tin nhắn TikTok DM đánh dấu đã đọc như bình thường.",
+                storyLabel: "Xem Story & Trang cá nhân ẩn danh",
+                storyOn: "Xem Story & lướt trang cá nhân TikTok không lưu lịch sử lượt xem.",
+                storyOff: "Lượt xem Story & trang cá nhân TikTok được ghi nhận bình thường.",
+                typingLabel: "Ẩn trạng thái đang gõ",
+                typingOn: 'Người khác không thấy "đang nhập…" khi bạn nhắn TikTok DM.',
+                typingOff: "Người khác vẫn thấy khi bạn đang nhập trong TikTok DM.",
+                onlineLabel: "Ẩn trạng thái Online",
+                onlineOn: "Chặn tín hiệu báo Online trên TikTok Web.",
+                onlineOff: "Trạng thái Online trên TikTok hiển thị bình thường.",
+            },
+        },
+        subControlsTitle: "Tùy chọn nâng cao Messenger",
         subControlsPaused: "Tạm dừng",
         labelFocusGuard: "Ẩn trạng thái đang xem cửa sổ",
         tagRecommended: "Khuyên dùng",
@@ -154,10 +224,8 @@ const COPY = {
         tagOptional: "Tùy chọn",
         hintPreserveUnreadOn: "Giữ nguyên chấm xanh & chữ đậm trên máy bạn sau khi mở đọc.",
         hintPreserveUnreadOff: 'Xóa chấm chưa đọc trên máy bạn như bình thường. Người gửi vẫn không thấy "Đã xem".',
-        noticeTitle: "Lưu ý nhanh",
-        noticeItem1: "Tải lại các tab đã mở sẵn trước khi cài BlockSeen.",
-        noticeItem2: 'Đóng hoặc thoát đoạn chat chưa đọc trước khi tắt Ẩn "Đã xem".',
-        noticeItem3: "Trả lời hoặc thả cảm xúc trong chat vẫn có thể báo Đã xem.",
+        noticePrefix: "Lưu ý:",
+        noticeText: ' Tải lại tab đã mở trước khi cài. Đóng chat chưa đọc trước khi tắt Ẩn "Đã xem"; trả lời vẫn có thể báo Đã xem.',
         diagSummary: "Chẩn đoán cục bộ (đã ẩn danh)",
         diagModulesTitle: "Module đã phát hiện / gắn hook",
         diagEmptyModules: "Chưa ghi nhận trên tab này",
@@ -193,7 +261,7 @@ const COPY = {
 const VI_STATUS_MAP = {
     DISABLED: {
         title: "Đang tắt",
-        detail: "Tất cả các lớp bảo vệ đều đang tắt. Trang web hoạt động như bình thường.",
+        detail: "Tất cả lớp bảo vệ cho nền tảng này đang tắt.",
     },
     UNSUPPORTED: {
         title: "Không hỗ trợ trên tab này",
@@ -201,7 +269,7 @@ const VI_STATUS_MAP = {
     },
     NEEDS_RELOAD: {
         title: "Cần tải lại tab",
-        detail: "Tab này được mở trước khi BlockSeen khởi chạy. Hãy tải lại tab một lần để bật bảo vệ.",
+        detail: "Tab này mở trước khi BlockSeen khởi chạy. Hãy tải lại tab một lần để bật bảo vệ.",
     },
     DEGRADED: {
         title: "Lỗi gắn lớp bảo vệ",
@@ -209,7 +277,7 @@ const VI_STATUS_MAP = {
     },
     UNVERIFIED_LOADER_NOT_SEEN: {
         title: "Đang chạy — Chưa xác minh",
-        detail: "Lớp chặn mạng đã bật nhưng chưa thấy bộ nạp module. Hãy tải lại tab để đảm bảo ổn định.",
+        detail: "Lớp chặn mạng đã bật nhưng chưa thấy bộ nạp module. Hãy tải lại tab.",
     },
     VERIFIED_FOR_CONFIG: {
         title: "Đang bảo vệ (đã xác minh)",
@@ -243,7 +311,7 @@ function writePref(key, value) {
     try {
         globalThis.localStorage?.setItem(key, value);
     } catch (_err) {
-        // Ignore storage errors in restricted contexts
+        // Ignore
     }
 }
 
@@ -267,6 +335,16 @@ function detectSystemDark() {
     }
 }
 
+function countActiveShields(slice) {
+    if (!slice) return 0;
+    return (
+        (slice.hideSeen ? 1 : 0) +
+        (slice.blockStoryView ? 1 : 0) +
+        (slice.blockTyping ? 1 : 0) +
+        (slice.blockOnlineStatus ? 1 : 0)
+    );
+}
+
 export function initPopup(doc = document, chromeApi = globalThis.chrome) {
     const elVersion = doc.getElementById("versionLabel");
     const elDot = doc.getElementById("statusDot");
@@ -278,6 +356,21 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
     const btnLang = doc.getElementById("btnLang");
     const btnTheme = doc.getElementById("btnTheme");
 
+    const tabButtons = {
+        facebook: doc.getElementById("tabFacebook"),
+        instagram: doc.getElementById("tabInstagram"),
+        tiktok: doc.getElementById("tabTikTok"),
+    };
+    const tabDots = {
+        facebook: doc.getElementById("dotFacebook"),
+        instagram: doc.getElementById("dotInstagram"),
+        tiktok: doc.getElementById("dotTikTok"),
+    };
+
+    const elPlatformCard = doc.getElementById("platformCard");
+    const elPlatformCardTitle = doc.getElementById("platformCardTitle");
+    const elPlatformActiveCount = doc.getElementById("platformActiveCount");
+
     const inputHideSeen = doc.getElementById("toggleHideSeen");
     const inputBlockStoryView = doc.getElementById("toggleBlockStoryView");
     const inputBlockTyping = doc.getElementById("toggleBlockTyping");
@@ -287,7 +380,6 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
     const elSubGroup = doc.getElementById("subControlsGroup");
     const elSubPaused = doc.getElementById("subControlsPaused");
 
-    const elShieldsGroupTitle = doc.getElementById("shieldsGroupTitle");
     const elLabelHideSeen = doc.getElementById("labelHideSeen");
     const elHintHideSeen = doc.getElementById("hintHideSeen");
     const elLabelBlockStoryView = doc.getElementById("labelBlockStoryView");
@@ -305,11 +397,7 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
     const elTagOptional = doc.getElementById("tagOptional");
     const elHintPreserveUnread = doc.getElementById("hintPreserveUnread");
 
-    const elNoticeTitle = doc.getElementById("noticeTitle");
-    const elNotice1 = doc.getElementById("noticeItem1");
-    const elNotice2 = doc.getElementById("noticeItem2");
-    const elNotice3 = doc.getElementById("noticeItem3");
-
+    const elNoticeInline = doc.getElementById("noticeInline");
     const elDiagSummary = doc.getElementById("diagSummaryLabel");
     const elDiagModulesTitle = doc.getElementById("diagModulesTitle");
     const elDiagTotal = doc.getElementById("diagTotalBadge");
@@ -321,8 +409,10 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
 
     let activeTabId = null;
     let activeTabUrl = "";
-    let currentSettings = { ...DEFAULT_SETTINGS };
+    let currentSettings = normalizeSettings(DEFAULT_SETTINGS);
     let lastResponse = null;
+    let selectedPlatform = "facebook";
+    let userPickedPlatform = false;
     let lang = detectInitialLang();
     let themePref = readPref(PREF_THEME_KEY);
 
@@ -372,44 +462,98 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
         el.append(stateSpan, ` ${text}`);
     }
 
-    function updateControlHints() {
+    function updatePlatformView() {
         const t = COPY[lang];
-        renderHint(
-            elHintHideSeen,
-            currentSettings.hideSeen,
-            currentSettings.hideSeen ? t.hintHideSeenOn : t.hintHideSeenOff,
-        );
+        const pCopy = t.platforms[selectedPlatform] || t.platforms.facebook;
+        const slice = currentSettings.platforms[selectedPlatform];
+        const fbSlice = currentSettings.platforms.facebook;
+
+        // Tab active states & indicator dots
+        for (const key of ["facebook", "instagram", "tiktok"]) {
+            const btn = tabButtons[key];
+            const isSelected = key === selectedPlatform;
+            btn?.classList.toggle("is-active", isSelected);
+            btn?.setAttribute?.("aria-selected", isSelected ? "true" : "false");
+
+            const dot = tabDots[key];
+            const activeNum = countActiveShields(currentSettings.platforms[key]);
+            dot?.classList.toggle("is-on", activeNum > 0);
+        }
+
+        if (elPlatformCard?.dataset) {
+            elPlatformCard.dataset.platform = selectedPlatform;
+        }
+        if (elPlatformCardTitle) elPlatformCardTitle.textContent = pCopy.title;
+
+        const count = countActiveShields(slice);
+        if (elPlatformActiveCount) {
+            elPlatformActiveCount.textContent = t.activeCount(count);
+            elPlatformActiveCount.classList.toggle("is-zero", count === 0);
+        }
+
+        // Update labels & toggles for the active platform
+        if (elLabelHideSeen) elLabelHideSeen.textContent = pCopy.seenLabel;
+        if (elLabelBlockStoryView) elLabelBlockStoryView.textContent = pCopy.storyLabel;
+        if (elLabelBlockTyping) elLabelBlockTyping.textContent = pCopy.typingLabel;
+        if (elLabelBlockOnlineStatus) elLabelBlockOnlineStatus.textContent = pCopy.onlineLabel;
+
+        inputHideSeen.checked = slice.hideSeen;
+        if (inputBlockStoryView) inputBlockStoryView.checked = slice.blockStoryView;
+        if (inputBlockTyping) inputBlockTyping.checked = slice.blockTyping;
+        if (inputBlockOnlineStatus) inputBlockOnlineStatus.checked = slice.blockOnlineStatus;
+
+        renderHint(elHintHideSeen, slice.hideSeen, slice.hideSeen ? pCopy.seenOn : pCopy.seenOff);
         renderHint(
             elHintBlockStoryView,
-            currentSettings.blockStoryView,
-            currentSettings.blockStoryView ? t.hintStoryOn : t.hintStoryOff,
+            slice.blockStoryView,
+            slice.blockStoryView ? pCopy.storyOn : pCopy.storyOff,
         );
         renderHint(
             elHintBlockTyping,
-            currentSettings.blockTyping,
-            currentSettings.blockTyping ? t.hintTypingOn : t.hintTypingOff,
+            slice.blockTyping,
+            slice.blockTyping ? pCopy.typingOn : pCopy.typingOff,
         );
         renderHint(
             elHintBlockOnlineStatus,
-            currentSettings.blockOnlineStatus,
-            currentSettings.blockOnlineStatus ? t.hintOnlineOn : t.hintOnlineOff,
+            slice.blockOnlineStatus,
+            slice.blockOnlineStatus ? pCopy.onlineOn : pCopy.onlineOff,
         );
 
-        if (!currentSettings.hideSeen) {
+        // Facebook-only Messenger advanced options
+        const isFacebook = selectedPlatform === "facebook";
+        if (elSubGroup) {
+            elSubGroup.hidden = !isFacebook;
+        }
+        inputFocusGuard.checked = fbSlice.focusGuard;
+        inputPreserveUnread.checked = fbSlice.preserveLocalUnread;
+
+        const paused = !fbSlice.hideSeen;
+        inputFocusGuard.disabled = paused;
+        inputPreserveUnread.disabled = paused;
+        elSubGroup?.classList.toggle("is-paused", paused);
+        if (elSubPaused) {
+            elSubPaused.hidden = !paused;
+        }
+        inputFocusGuard
+            .closest(".control-row")
+            ?.classList.toggle("disabled-subrow", paused);
+        inputPreserveUnread
+            .closest(".control-row")
+            ?.classList.toggle("disabled-subrow", paused);
+
+        if (paused) {
             renderHint(elHintFocusGuard, false, t.hintPaused, true);
             renderHint(elHintPreserveUnread, false, t.hintPaused, true);
         } else {
             renderHint(
                 elHintFocusGuard,
-                currentSettings.focusGuard,
-                currentSettings.focusGuard
-                    ? t.hintFocusGuardOn
-                    : t.hintFocusGuardOff,
+                fbSlice.focusGuard,
+                fbSlice.focusGuard ? t.hintFocusGuardOn : t.hintFocusGuardOff,
             );
             renderHint(
                 elHintPreserveUnread,
-                currentSettings.preserveLocalUnread,
-                currentSettings.preserveLocalUnread
+                fbSlice.preserveLocalUnread,
+                fbSlice.preserveLocalUnread
                     ? t.hintPreserveUnreadOn
                     : t.hintPreserveUnreadOff,
             );
@@ -426,28 +570,25 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
             btnLang.setAttribute?.("aria-label", t.langSwitchLabel);
             btnLang.setAttribute?.("title", t.langSwitchLabel);
         }
-        if (elShieldsGroupTitle) elShieldsGroupTitle.textContent = t.shieldsGroupTitle;
-        if (elLabelHideSeen) elLabelHideSeen.textContent = t.labelHideSeen;
-        if (elLabelBlockStoryView) elLabelBlockStoryView.textContent = t.labelBlockStoryView;
-        if (elLabelBlockTyping) elLabelBlockTyping.textContent = t.labelBlockTyping;
-        if (elLabelBlockOnlineStatus) elLabelBlockOnlineStatus.textContent = t.labelBlockOnlineStatus;
         if (elSubTitle) elSubTitle.textContent = t.subControlsTitle;
         if (elSubPaused) elSubPaused.textContent = t.subControlsPaused;
         if (elLabelFocusGuard) elLabelFocusGuard.textContent = t.labelFocusGuard;
         if (elTagRecommended) elTagRecommended.textContent = t.tagRecommended;
         if (elLabelPreserveUnread) elLabelPreserveUnread.textContent = t.labelPreserveUnread;
         if (elTagOptional) elTagOptional.textContent = t.tagOptional;
-        if (elNoticeTitle) elNoticeTitle.textContent = t.noticeTitle;
-        if (elNotice1) elNotice1.textContent = t.noticeItem1;
-        if (elNotice2) elNotice2.textContent = t.noticeItem2;
-        if (elNotice3) elNotice3.textContent = t.noticeItem3;
+        if (elNoticeInline) {
+            elNoticeInline.replaceChildren();
+            const strong = doc.createElement("strong");
+            strong.textContent = t.noticePrefix;
+            elNoticeInline.append(strong, t.noticeText);
+        }
         if (elDiagSummary) elDiagSummary.textContent = t.diagSummary;
         if (elDiagModulesTitle) elDiagModulesTitle.textContent = t.diagModulesTitle;
         if (btnRefresh) btnRefresh.textContent = t.diagRefresh;
         if (btnReset) btnReset.textContent = t.diagReset;
 
         applyTheme();
-        updateControlHints();
+        updatePlatformView();
         if (lastResponse) {
             renderState(lastResponse);
         }
@@ -455,32 +596,21 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
 
     function applySettingsToControls(settings) {
         currentSettings = normalizeSettings(settings);
-        inputHideSeen.checked = currentSettings.hideSeen;
-        if (inputBlockStoryView) inputBlockStoryView.checked = currentSettings.blockStoryView;
-        if (inputBlockTyping) inputBlockTyping.checked = currentSettings.blockTyping;
-        if (inputBlockOnlineStatus) inputBlockOnlineStatus.checked = currentSettings.blockOnlineStatus;
-        inputFocusGuard.checked = currentSettings.focusGuard;
-        inputPreserveUnread.checked = currentSettings.preserveLocalUnread;
-
-        const paused = !currentSettings.hideSeen;
-        inputFocusGuard.disabled = paused;
-        inputPreserveUnread.disabled = paused;
-        elSubGroup?.classList.toggle("is-paused", paused);
-        if (elSubPaused) {
-            elSubPaused.hidden = !paused;
-        }
-        inputFocusGuard
-            .closest(".control-row")
-            ?.classList.toggle("disabled-subrow", paused);
-        inputPreserveUnread
-            .closest(".control-row")
-            ?.classList.toggle("disabled-subrow", paused);
-
-        updateControlHints();
+        updatePlatformView();
     }
 
-    async function saveSettings(patch) {
-        const next = normalizeSettings({ ...currentSettings, ...patch });
+    async function savePlatformPatch(platformKey, patch) {
+        const nextPlatforms = {
+            ...currentSettings.platforms,
+            [platformKey]: {
+                ...currentSettings.platforms[platformKey],
+                ...patch,
+            },
+        };
+        const next = normalizeSettings({
+            ...currentSettings,
+            platforms: nextPlatforms,
+        });
         applySettingsToControls(next);
         try {
             await chromeApi.storage.local.set({
@@ -516,6 +646,10 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
             elTitle.textContent = t.errTitle;
             elDetail.textContent = t.errDetail;
             return;
+        }
+
+        if (!userPickedPlatform && response.tabSurface?.supported) {
+            selectedPlatform = platformKeyForSurface(response.tabSurface.id);
         }
 
         applySettingsToControls(response.settings);
@@ -611,6 +745,14 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
         }
     }
 
+    for (const key of ["facebook", "instagram", "tiktok"]) {
+        tabButtons[key]?.addEventListener("click", () => {
+            selectedPlatform = key;
+            userPickedPlatform = true;
+            updatePlatformView();
+        });
+    }
+
     btnLang?.addEventListener("click", () => {
         lang = lang === "vi" ? "en" : "vi";
         writePref(PREF_LANG_KEY, lang);
@@ -624,27 +766,35 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
     });
 
     inputHideSeen.addEventListener("change", () => {
-        saveSettings({ hideSeen: inputHideSeen.checked });
+        savePlatformPatch(selectedPlatform, { hideSeen: inputHideSeen.checked });
     });
 
     inputBlockStoryView?.addEventListener("change", () => {
-        saveSettings({ blockStoryView: inputBlockStoryView.checked });
+        savePlatformPatch(selectedPlatform, {
+            blockStoryView: inputBlockStoryView.checked,
+        });
     });
 
     inputBlockTyping?.addEventListener("change", () => {
-        saveSettings({ blockTyping: inputBlockTyping.checked });
+        savePlatformPatch(selectedPlatform, {
+            blockTyping: inputBlockTyping.checked,
+        });
     });
 
     inputBlockOnlineStatus?.addEventListener("change", () => {
-        saveSettings({ blockOnlineStatus: inputBlockOnlineStatus.checked });
+        savePlatformPatch(selectedPlatform, {
+            blockOnlineStatus: inputBlockOnlineStatus.checked,
+        });
     });
 
     inputFocusGuard.addEventListener("change", () => {
-        saveSettings({ focusGuard: inputFocusGuard.checked });
+        savePlatformPatch("facebook", { focusGuard: inputFocusGuard.checked });
     });
 
     inputPreserveUnread.addEventListener("change", () => {
-        saveSettings({ preserveLocalUnread: inputPreserveUnread.checked });
+        savePlatformPatch("facebook", {
+            preserveLocalUnread: inputPreserveUnread.checked,
+        });
     });
 
     btnRefresh?.addEventListener("click", () => {

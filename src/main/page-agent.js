@@ -23,6 +23,7 @@ import {
 import {
     createEmptyCounters,
     createEmptyHookHealth,
+    getPlatformSettings,
     normalizeSettings,
     sanitizeDiagnosticsSnapshot,
 } from "../shared/settings.js";
@@ -171,34 +172,39 @@ export function startPageAgent(win = window) {
                 state.hasMessageRequestGrace()
             );
         },
+        getPlatformSettings() {
+            return getPlatformSettings(settings, initialSurfaceId);
+        },
         shouldBlockSeen() {
-            if (!settings.hideSeen) return false;
+            if (!state.getPlatformSettings().hideSeen) return false;
             if (state.isMessageRequestContext()) return false;
             return true;
         },
         shouldBlockStoryView() {
-            return Boolean(settings.blockStoryView);
+            return Boolean(state.getPlatformSettings().blockStoryView);
         },
         shouldBlockTyping() {
-            return Boolean(settings.blockTyping);
+            return Boolean(state.getPlatformSettings().blockTyping);
         },
         shouldBlockOnlineStatus() {
-            return Boolean(settings.blockOnlineStatus);
+            return Boolean(state.getPlatformSettings().blockOnlineStatus);
         },
         shouldInterceptAny() {
+            const ps = state.getPlatformSettings();
             return Boolean(
                 state.shouldBlockSeen() ||
-                    settings.blockStoryView ||
-                    settings.blockTyping ||
-                    settings.blockOnlineStatus,
+                    ps.blockStoryView ||
+                    ps.blockTyping ||
+                    ps.blockOnlineStatus,
             );
         },
         getInterceptionPolicy() {
+            const ps = state.getPlatformSettings();
             return {
                 blockSeen: state.shouldBlockSeen(),
-                blockStoryView: Boolean(settings.blockStoryView),
-                blockTyping: Boolean(settings.blockTyping),
-                blockOnlineStatus: Boolean(settings.blockOnlineStatus),
+                blockStoryView: Boolean(ps.blockStoryView),
+                blockTyping: Boolean(ps.blockTyping),
+                blockOnlineStatus: Boolean(ps.blockOnlineStatus),
             };
         },
         recordBlockedCategory(category) {
@@ -207,10 +213,12 @@ export function startPageAgent(win = window) {
             else if (category === "online") state.increment("onlineStatusBlocked");
         },
         shouldSpoofFocus() {
-            return Boolean(settings.hideSeen && settings.focusGuard);
+            const ps = state.getPlatformSettings();
+            return Boolean(ps.hideSeen && ps.focusGuard);
         },
         shouldPreserveLocalUnread() {
-            return Boolean(settings.hideSeen && settings.preserveLocalUnread);
+            const ps = state.getPlatformSettings();
+            return Boolean(ps.hideSeen && ps.preserveLocalUnread);
         },
         increment(counterKey) {
             if (Object.prototype.hasOwnProperty.call(counters, counterKey)) {

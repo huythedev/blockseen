@@ -87,6 +87,15 @@ function createMiniPopupDom() {
     make("p", "statusDetail");
     make("button", "btnLang");
     make("button", "btnTheme");
+    make("button", "tabFacebook");
+    make("button", "tabInstagram");
+    make("button", "tabTikTok");
+    make("span", "dotFacebook");
+    make("span", "dotInstagram");
+    make("span", "dotTikTok");
+    make("div", "platformCard");
+    make("span", "platformCardTitle");
+    make("span", "platformActiveCount");
     make("div", "subControlsGroup");
     make("span", "subControlsPaused");
     make("span", "labelHideSeen");
@@ -218,6 +227,20 @@ test("Popup HTML includes v0.2.0 privacy shields (excluding per-chat Let-Seen-th
     assert.match(dom.byId.get("btnTheme").innerHTML, /<circle/);
     dom.byId.get("btnTheme").dispatchEvent(new FakeEvent("click"));
     assert.equal(dom.documentElement.dataset.theme, "light");
+
+    // Switch to Instagram tab -> hides Facebook-only Messenger options and persists independently
+    dom.byId.get("tabInstagram").dispatchEvent(new FakeEvent("click"));
+    assert.equal(dom.byId.get("platformCardTitle").textContent, "Instagram");
+    assert.equal(dom.byId.get("subControlsGroup").hidden, true);
+    assert.equal(dom.byId.get("toggleHideSeen").checked, true, "Instagram hideSeen stays ON while Facebook hideSeen is OFF");
+
+    const igStoryToggle = dom.byId.get("toggleBlockStoryView");
+    igStoryToggle.checked = true;
+    igStoryToggle.dispatchEvent(new FakeEvent("change"));
+    await sleep(40);
+    assert.equal(chromeEnv.localStore[STORAGE_KEYS.SETTINGS].platforms.instagram.blockStoryView, true);
+    assert.equal(chromeEnv.localStore[STORAGE_KEYS.SETTINGS].platforms.facebook.blockStoryView, false);
+    assert.equal(chromeEnv.localStore[STORAGE_KEYS.SETTINGS].platforms.tiktok.blockStoryView, false);
 });
 
 test("Handles late window.__d assignment, SPA route transitions, WebSocket reconnects, and module re-definitions", async () => {

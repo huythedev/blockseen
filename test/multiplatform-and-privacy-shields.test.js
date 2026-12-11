@@ -247,3 +247,77 @@ test("TikTok Web blocks DM read receipts, Story/Profile views, typing indicators
     });
     assert.equal(page.fetchCalls.length, 1, "TikTok feed request still passes");
 });
+
+test("Per-platform settings isolate Facebook, Instagram, and TikTok independently", async () => {
+    const chromeEnv = createFakeChromeEnv();
+    const { chrome: popupChrome } = bootBackgroundInVm(chromeEnv);
+
+    // Enable Story block ONLY on TikTok, disable Seen ONLY on Instagram
+    await popupChrome.storage.local.set({
+        [STORAGE_KEYS.SETTINGS]: {
+            platforms: {
+                facebook: {
+                    hideSeen: true,
+                    blockStoryView: false,
+                    blockTyping: false,
+                    blockOnlineStatus: false,
+                    focusGuard: true,
+                    preserveLocalUnread: false,
+                },
+                instagram: {
+                    hideSeen: false,
+                    blockStoryView: false,
+                    blockTyping: false,
+                    blockOnlineStatus: false,
+                },
+                tiktok: {
+                    hideSeen: true,
+                    blockStoryView: true,
+                    blockTyping: false,
+                    blockOnlineStatus: false,
+                },
+            },
+        },
+    });
+
+    const fbPage = createSimulatedPage({
+        url: "https://www.facebook.com/stories/1/",
+        chromeEnv,
+        tabId: 61,
+        frameId: 0,
+    });
+    const igPage = createSimulatedPage({
+        url: "https://www.instagram.com/direct/t/1/",
+        chromeEnv,
+        tabId: 62,
+        frameId: 0,
+    });
+    const ttPage = createSimulatedPage({
+        url: "https://www.tiktok.com/messages",
+        chromeEnv,
+        tabId: 63,
+        frameId: 0,
+    });
+    await sleep(40);
+
+    // Facebook story view passes (disabled on FB)
+    await fbPage.win.fetch("https://www.facebook.com/api/graphql/", {
+        method: "POST",
+        body: "fb_api_req_friendly_name=StoriesUpdateSeenStateMutation&variables=%7B%7D",
+    });
+    assert.equal(fbPage.fetchCalls.length, 1, "FB story view allowed when disabled on FB");
+
+    // Instagram DM seen passes (disabled on IG)
+    await igPage.win.fetch("https://www.instagram.com/api/v1/direct_v2/threads/1/items/2/seen/", {
+        method: "POST",
+        body: "action=mark_seen",
+    });
+    assert.equal(igPage.fetchCalls.length, 1, "IG DM seen allowed when disabled on IG");
+
+    // TikTok story view blocked (enabled on TikTok)
+    await ttPage.win.fetch("https://www.tiktok.com/tiktok/story/view/", {
+        method: "POST",
+        body: '{"item_id":"1"}',
+    });
+    assert.equal(ttPage.fetchCalls.length, 0, "TikTok story view blocked when enabled on TikTok");
+});
