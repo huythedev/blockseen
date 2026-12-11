@@ -44,7 +44,7 @@ npm run package    # Builds, validates, and creates releases/blockseen-v0.1.1-ve
 | `https://www.fbsbx.com/maw_proxy_page` (matched via `https://www.fbsbx.com/*`) | **Supported Subframe (Verified `2026-12-02`)** | Covers Meta's cross-origin encrypted MAW proxy iframe (`all_frames: true`). Non-MAW paths on `www.fbsbx.com` exit immediately with zero hooks installed. |
 | `https://www.facebook.com/*`, `https://web.facebook.com/*` | **Secondary Target (Verified `2026-12-02`)** | Covers `/messages/*` and feed Messenger mini-chats. Non-messaging routes (e.g. `/watch`) keep native focus so video players never stall. |
 | Message Requests (`/requests`, `folder=message_requests`) | **Native Bypass (Intentional)** | Keeps native focus and hydration untouched so pending/filtered message requests load reliably. |
-| `https://*.instagram.com/*`, `https://*.tiktok.com/*` | **Coming Soon** | Planned support for DM read receipts, story views, typing indicators, and online status on Instagram & TikTok web. |
+| `https://*.instagram.com/*`, `https://*.tiktok.com/*` | **Coming Soon** | Planned support for anonymous DM reading, Stories, Reels, profile views, typing indicators, and online status on Instagram & TikTok web. |
 | `m.facebook.com`, `mbasic.facebook.com`, WhatsApp Web, Native Apps | **Unsupported** | Explicitly labelled **Unsupported** in popup UI. |
 
 ---
@@ -53,10 +53,20 @@ npm run package    # Builds, validates, and creates releases/blockseen-v0.1.1-ve
 
 The following privacy features and platforms are planned for upcoming releases (none of their permissions are requested yet in `v0.1.x`):
 
-- **Facebook Story View Block** — Watch Facebook Stories without showing up in the viewer list.
-- **Typing Indicator Block** — Hide outgoing "is typing…" indicators while preserving E2EE stability.
-- **Online Status Block** — Hide active/online presence status across supported platforms.
-- **Instagram & TikTok Support** — Expand BlockSeen's privacy controls to Instagram and TikTok web.
+- **Facebook & Messenger:**
+  - View Facebook **Stories & Reels** anonymously (without appearing in viewer lists)
+  - **Typing Indicator Block** (hide outgoing "is typing…" while preserving E2EE stability)
+  - **Online / Active Status Block** (browse and read without broadcasting active presence)
+- **Instagram:**
+  - Read **DMs** anonymously (block Seen receipts)
+  - View **Stories, Highlights & Reels** anonymously
+  - Hide **Typing Indicator** & **Online / Active Status**
+- **TikTok:**
+  - Read **DMs** anonymously
+  - View **Stories, Videos & Profiles** anonymously (without triggering profile/post view history)
+  - Hide **Typing Indicator** & **Online Status**
+- **Smart Privacy Controls:**
+  - Per-platform toggles & quick pause timer — always 100% on-device with zero telemetry.
 
 ---
 

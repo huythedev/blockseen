@@ -87,9 +87,10 @@ const COPY = {
         noticeItem3: "Replying or reacting in a chat may still mark it Seen.",
         comingSoonBadge: "Coming soon",
         comingSoonSub: "Upcoming features & platforms",
-        soonStory: "FB Stories",
+        soonStory: "Stories & Reels",
         soonTyping: "Typing",
         soonOnline: "Online status",
+        soonProfile: "Profile views",
         diagSummary: "Local Diagnostics (Redacted)",
         diagModulesTitle: "Observed / Hooked Modules",
         diagEmptyModules: "None observed on this tab yet",
@@ -147,9 +148,10 @@ const COPY = {
         noticeItem3: "Trả lời hoặc thả cảm xúc trong chat vẫn có thể báo Đã xem.",
         comingSoonBadge: "Sắp ra mắt",
         comingSoonSub: "Tính năng & nền tảng sắp hỗ trợ",
-        soonStory: "Story Facebook",
+        soonStory: "Story & Reels",
         soonTyping: "Đang gõ",
         soonOnline: "Trạng thái Online",
+        soonProfile: "Lượt xem trang cá nhân",
         diagSummary: "Chẩn đoán cục bộ (đã ẩn danh)",
         diagModulesTitle: "Module đã phát hiện / gắn hook",
         diagEmptyModules: "Chưa ghi nhận trên tab này",
@@ -292,6 +294,7 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
     const elSoonStory = doc.getElementById("soonStory");
     const elSoonTyping = doc.getElementById("soonTyping");
     const elSoonOnline = doc.getElementById("soonOnline");
+    const elSoonProfile = doc.getElementById("soonProfile");
 
     const elDiagSummary = doc.getElementById("diagSummaryLabel");
     const elDiagModulesTitle = doc.getElementById("diagModulesTitle");
@@ -410,6 +413,7 @@ export function initPopup(doc = document, chromeApi = globalThis.chrome) {
         if (elSoonStory) elSoonStory.textContent = t.soonStory;
         if (elSoonTyping) elSoonTyping.textContent = t.soonTyping;
         if (elSoonOnline) elSoonOnline.textContent = t.soonOnline;
+        if (elSoonProfile) elSoonProfile.textContent = t.soonProfile;
         if (elDiagSummary) elDiagSummary.textContent = t.diagSummary;
         if (elDiagModulesTitle) elDiagModulesTitle.textContent = t.diagModulesTitle;
         if (btnRefresh) btnRefresh.textContent = t.diagRefresh;
