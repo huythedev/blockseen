@@ -273,3 +273,19 @@ td code { display: inline-block; margin: 0.1rem 0; overflow-wrap: break-word; wo
   td[data-label]::before { content: attr(data-label); display: block; font-size: 0.75rem; font-weight: 600; color: var(--muted); }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+
+/* Support form */
+.ticket { display: grid; gap: 1rem; margin-top: 1rem; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.field { display: grid; gap: 0.35rem; font-weight: 600; font-size: 0.95rem; }
+.field input, .field select, .field textarea { font: inherit; font-weight: 400; font-size: 1rem; color: var(--text); background: var(--card); border: 1px solid var(--line-strong); border-radius: 10px; padding: 0.6rem 0.75rem; min-height: 2.75rem; }
+.field textarea { resize: vertical; line-height: 1.5; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 3px solid var(--accent-soft); border-color: var(--accent); }
+.field [aria-invalid="true"] { border-color: var(--warn); }
+.hint { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.hint--warn { padding: 0.7rem 0.9rem; background: var(--warn-soft); color: var(--warn-text); border-radius: 10px; }
+.form-error { margin: 0; color: var(--warn); font-weight: 600; font-size: 0.95rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+@media (max-width: 560px) { .field-row { grid-template-columns: 1fr; } .actions .btn { flex: 1 1 100%; } }
+.form-ok { margin: 0; padding: 0.7rem 0.9rem; background: var(--ok-soft); color: var(--ok-text); border-radius: 10px; font-weight: 600; }
+.turnstile:empty { display: none; }

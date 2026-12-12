@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-title-vi="Hỗ trợ — BlockSeen">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Support — BlockSeen</title>
+  <meta name="description" content="Get help with BlockSeen: report a bug, request a feature or ask a question, publicly on GitHub or privately by email." />
+  <script>try{var t=localStorage.getItem("bs-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/icon32.png" />
+  <link rel="preload" href="./assets/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="./" aria-label="BlockSeen home">
+        <img src="./assets/icon128.png" alt="" width="30" height="30" />
+        <span>BlockSeen</span>
+        <small>v0.2.0</small>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a data-i="p0" class="nav-opt" href="./">Product page</a>
+        <a class="nav-opt" href="https://github.com/huythedev/blockseen">GitHub</a>
+        <a data-i="p1" class="nav-opt" href="./privacy.html">Privacy</a>
+        <a data-i="s0" class="nav-opt" href="./support.html" aria-current="page">Support</a>
+        <button class="tool tool--icon" id="lang" type="button" aria-label="Chuyển sang tiếng Việt" title="Chuyển sang tiếng Việt">
+          <svg class="flag-svg" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" rx="2" fill="#da251d"/><polygon points="12,3.4 13.18,7.02 17,7.02 13.91,9.26 15.09,12.88 12,10.64 8.91,12.88 10.09,9.26 7,7.02 10.82,7.02" fill="#ffcd00"/></svg>
+        </button>
+        <button class="tool tool--icon" id="theme" type="button" aria-label="Switch to dark theme" title="Switch to dark theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <a data-i="p2" class="btn btn--sm" href="./#install">Install</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="doc-hero">
+      <div class="container container--narrow">
+        <h1 data-i="s2">Support</h1>
+        <p data-i="s3" class="doc-meta">Report a bug, ask for a feature, or ask a question. Pick public (GitHub issue) or private (email).</p>
+      </div>
+    </div>
+
+    <article class="doc-body">
+      <div class="container container--narrow">
+        <div class="summary">
+          <h2 data-i="s4">Before you report</h2>
+          <ul>
+            <li data-i="s5">Reload the Messenger, Facebook, Instagram or TikTok tab after installing or updating BlockSeen.</li>
+            <li data-i="s6">Check that the shield is on for that platform in the popup (each platform has its own tab).</li>
+            <li data-i="s7">Sites change often. If something stopped working after a site update, please report it with the platform and steps.</li>
+          </ul>
+        </div>
+
+        <section id="ticket">
+          <h2 data-i="s8">Send a ticket</h2>
+          <form class="ticket" id="ticket-form" novalidate>
+            <div class="field-row">
+              <label class="field">
+                <span data-i="s9">Type</span>
+                <select name="kind">
+                  <option value="Bug" data-i="s10">Bug</option>
+                  <option value="Feature request" data-i="s11">Feature request</option>
+                  <option value="Question" data-i="s12">Question</option>
+                </select>
+              </label>
+              <label class="field">
+                <span data-i="s13">Platform</span>
+                <select name="platform">
+                  <option>Messenger</option>
+                  <option>Facebook</option>
+                  <option>Instagram</option>
+                  <option>TikTok</option>
+                  <option value="Other" data-i="s14">Other / not sure</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">
+              <span data-i="s15">Title</span>
+              <input name="title" type="text" required maxlength="120" />
+            </label>
+            <label class="field">
+              <span data-i="s16">What happened? Steps to reproduce, what you expected</span>
+              <textarea name="details" rows="7" required maxlength="4000"></textarea>
+            </label>
+            <label class="field">
+              <span data-i="s17">Diagnostics (optional): popup &rarr; Local Diagnostics &rarr; copy</span>
+              <textarea name="diag" rows="3" maxlength="2000"></textarea>
+            </label>
+            <label class="field">
+              <span data-i="s26">Your email (optional, so I can reply)</span>
+              <input name="email" type="email" maxlength="254" autocomplete="email" />
+            </label>
+            <p class="hint" id="env"></p>
+            <p data-i="s18" class="hint hint--warn"><strong>GitHub issues are public.</strong> Do not paste message text, names, account IDs or screenshots of private chats. Use email for anything private.</p>
+            <div id="turnstile" class="turnstile"></div>
+            <p class="form-error" id="ticket-error" role="alert" hidden></p>
+            <p class="form-ok" id="ticket-ok" role="status" hidden></p>
+            <div class="actions">
+              <button class="btn" type="submit" data-target="api" data-i="s20">Send ticket</button>
+              <button class="btn btn--ghost" type="submit" data-target="github" data-i="s19">Open GitHub issue</button>
+            </div>
+            <p data-i="s21" class="hint"><strong>Send ticket</strong> emails it privately to the developer. Cloudflare Turnstile checks that you are human; nothing is stored. <strong>Open GitHub issue</strong> opens a public, prefilled issue that you review and submit yourself.</p>
+          </form>
+        </section>
+
+        <section id="other">
+          <h2 data-i="s22">Other ways to reach us</h2>
+          <ul>
+            <li data-i="s23">Email: <a href="mailto:contact@huythedev.com">contact@huythedev.com</a></li>
+            <li data-i="s24">Existing issues: <a href="https://github.com/huythedev/blockseen/issues">github.com/huythedev/blockseen/issues</a></li>
+            <li data-i="s25">Security problem? Email it instead of opening a public issue.</li>
+          </ul>
+          <p><a data-i="p30" href="./">&larr; Back to the BlockSeen product page</a></p>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <a class="brand" href="./">
+          <img src="./assets/icon128.png" alt="" width="24" height="24" />
+          <span>BlockSeen &mdash; Hide Seen for Messenger</span>
+        </a>
+        <div class="footer-links">
+          <a data-i="p31" href="./privacy.html">Privacy policy</a>
+          <a data-i="s1" href="./support.html">Support</a>
+          <a href="https://github.com/huythedev/blockseen">GitHub</a>
+          <a data-i="p32" href="./#install">Install</a>
+          <span data-i="p33">MIT License</span>
+        </div>
+      </div>
+      <p data-i="p34" class="footer-disclaimer">
+        BlockSeen is an independent extension and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc.
+        &ldquo;Messenger&rdquo; and &ldquo;Facebook&rdquo; are trademarks of Meta Platforms, Inc.
+        Support questions can be submitted through the Chrome Web Store support page or the project&rsquo;s GitHub repository.
+      </p>
+    </div>
+  </footer>
+  <script src="./site.js" defer></script>
+  <script src="./support.js" defer></script>
+</body>
+</html>

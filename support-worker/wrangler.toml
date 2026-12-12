@@ -1,0 +1,19 @@
+name = "blockseen-support"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Served at https://support-api.huythedev.com (Cloudflare creates the DNS record on deploy)
+routes = [{ pattern = "support-api.huythedev.com", custom_domain = true }]
+
+[vars]
+TO_EMAIL = "contact@huythedev.com"
+FROM_EMAIL = "support@huythedev.com"
+ALLOWED_ORIGINS = "https://huythedev.com,https://www.huythedev.com"
+
+# Locked to one recipient and one sender, so a bug here can never mail anyone else.
+[[send_email]]
+name = "EMAIL"
+destination_address = "contact@huythedev.com"
+allowed_sender_addresses = ["support@huythedev.com"]
+
+# Secret (not in this file): npx wrangler secret put TURNSTILE_SECRET
