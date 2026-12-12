@@ -3,3 +3,8 @@ node_modules/
 dist/
 releases/
 *.log
+CLAUDE.md
+GEMINI.md
+Claude outputs/
+TODO.md
+AGENTS.md
